@@ -1,0 +1,18 @@
+<textarea class="admin__control-textarea" data-bind="
+    value: value,
+    valueUpdate: valueUpdate,
+    hasFocus: focused,
+    attr: {
+        name: inputName,
+        cols: cols,
+        rows: rows,
+        'aria-describedby': noticeId,
+        placeholder: placeholder,
+        id: uid,
+        disabled: disabled
+    }"></textarea>
+<div class="admin__field-control-actions" data-bind="visible: value">
+    <button type="button" class="action-secondary" data-bind="click: copy, attr: {'aria-controls': uid}">
+        <span data-bind="text: getCopyButtonLabel()"></span>
+    </button>
+</div>

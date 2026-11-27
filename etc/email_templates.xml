@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    <template id="admin_visus_sso_forgot_email_template" label="SSO Forgot Admin Password" file="sso_password_notice.html" type="text" module="Visus_AdminSsoLogin" area="adminhtml"/>
+    <template id="admin_visus_sso_sp_key_expiry_email_template" label="SSO Service Provider Certificate Expiry" file="sp_key_expiry_notice.html" type="text" module="Visus_AdminSsoLogin" area="adminhtml"/>
+</config>

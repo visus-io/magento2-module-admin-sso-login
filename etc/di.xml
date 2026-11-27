@@ -1,0 +1,163 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Visus\AdminSsoLogin\Api\Data\ProviderInterface" type="Visus\AdminSsoLogin\Model\Provider"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\IdentityInterface" type="Visus\AdminSsoLogin\Model\Identity"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\AuthnRequestInterface" type="Visus\AdminSsoLogin\Model\AuthnRequest"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\LoginLogInterface" type="Visus\AdminSsoLogin\Model\LoginLog"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\ProviderLogInterface" type="Visus\AdminSsoLogin\Model\ProviderLog"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\ProviderLogSearchResultsInterface" type="Visus\AdminSsoLogin\Model\ProviderLogSearchResults"/>
+    <preference for="Visus\AdminSsoLogin\Api\ProviderLogRepositoryInterface" type="Visus\AdminSsoLogin\Model\ProviderLogRepository"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\ProviderSearchResultsInterface" type="Visus\AdminSsoLogin\Model\ProviderSearchResults"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\IdentitySearchResultsInterface" type="Visus\AdminSsoLogin\Model\IdentitySearchResults"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\LoginLogSearchResultsInterface" type="Visus\AdminSsoLogin\Model\LoginLogSearchResults"/>
+    <preference for="Visus\AdminSsoLogin\Api\ProviderRepositoryInterface" type="Visus\AdminSsoLogin\Model\ProviderRepository"/>
+    <preference for="Visus\AdminSsoLogin\Api\IdentityRepositoryInterface" type="Visus\AdminSsoLogin\Model\IdentityRepository"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\DomainInterface" type="Visus\AdminSsoLogin\Model\Domain"/>
+    <preference for="Visus\AdminSsoLogin\Api\TxtLookupInterface" type="Visus\AdminSsoLogin\Service\Domain\DnsTxtLookup"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\DomainSearchResultsInterface" type="Visus\AdminSsoLogin\Model\DomainSearchResults"/>
+    <preference for="Visus\AdminSsoLogin\Api\DomainRepositoryInterface" type="Visus\AdminSsoLogin\Model\DomainRepository"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\DomainLogInterface" type="Visus\AdminSsoLogin\Model\DomainLog"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\DomainLogSearchResultsInterface" type="Visus\AdminSsoLogin\Model\DomainLogSearchResults"/>
+    <preference for="Visus\AdminSsoLogin\Api\DomainLogRepositoryInterface" type="Visus\AdminSsoLogin\Model\DomainLogRepository"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\ServiceProviderKeyLogInterface" type="Visus\AdminSsoLogin\Model\ServiceProviderKeyLog"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\ServiceProviderKeyLogSearchResultsInterface" type="Visus\AdminSsoLogin\Model\ServiceProviderKeyLogSearchResults"/>
+    <preference for="Visus\AdminSsoLogin\Api\ServiceProviderKeyLogRepositoryInterface" type="Visus\AdminSsoLogin\Model\ServiceProviderKeyLogRepository"/>
+    <preference for="Visus\AdminSsoLogin\Api\AuthnRequestRepositoryInterface" type="Visus\AdminSsoLogin\Model\AuthnRequestRepository"/>
+    <preference for="Visus\AdminSsoLogin\Api\Data\ServiceProviderKeyInterface" type="Visus\AdminSsoLogin\Model\ServiceProviderKey"/>
+    <preference for="Visus\AdminSsoLogin\Api\ServiceProviderKeyRepositoryInterface" type="Visus\AdminSsoLogin\Model\ServiceProviderKeyRepository"/>
+    <preference for="Visus\AdminSsoLogin\Api\AssertionRegistryInterface" type="Visus\AdminSsoLogin\Model\AssertionRegistry"/>
+    <preference for="Visus\AdminSsoLogin\Api\LoginLogRepositoryInterface" type="Visus\AdminSsoLogin\Model\LoginLogRepository"/>
+    <type name="Magento\User\Model\User">
+        <plugin name="visus_admin_sso_refuse_password_change" type="Visus\AdminSsoLogin\Plugin\User\RefusePasswordChange"/>
+        <plugin name="visus_admin_sso_refuse_password_login" type="Visus\AdminSsoLogin\Plugin\User\RefusePasswordLogin"/>
+    </type>
+    <type name="Magento\Integration\Model\CompositeUserTokenValidator">
+        <arguments>
+            <argument name="validators" xsi:type="array">
+                <item name="visus_admin_sso_managed" xsi:type="object">Visus\AdminSsoLogin\Service\Sso\ManagedUserTokenValidator</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Visus\AdminSsoLogin\Service\Provider\Settings">
+        <arguments>
+            <argument name="userFields" xsi:type="array">
+                <item name="interface_locale" xsi:type="string" translate="true">Interface Locale</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Visus\AdminSsoLogin\Model\ResourceModel\Provider\AuditActor">
+        <arguments>
+            <argument name="authSession" xsi:type="object">Magento\Backend\Model\Auth\Session\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Visus\AdminSsoLogin\Service\Sso\SsoSession">
+        <arguments>
+            <argument name="authSession" xsi:type="object">Magento\Backend\Model\Auth\Session\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Visus\AdminSsoLogin\Model\ResourceModel\ApiToken\Grid\Collection">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">visus_admin_sso_api_token</argument>
+            <argument name="resourceModel" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\ApiToken</argument>
+        </arguments>
+    </type>
+    <type name="Visus\AdminSsoLogin\Model\ResourceModel\LoginLog\Grid\Collection">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">visus_admin_sso_login_log</argument>
+            <argument name="resourceModel" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\LoginLog</argument>
+        </arguments>
+    </type>
+    <type name="Visus\AdminSsoLogin\Model\ResourceModel\ProviderLog\Grid\Collection">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">visus_admin_sso_provider_log</argument>
+            <argument name="resourceModel" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\ProviderLog</argument>
+        </arguments>
+    </type>
+    <type name="Visus\AdminSsoLogin\Model\ResourceModel\DomainLog\Grid\Collection">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">visus_admin_sso_domain_log</argument>
+            <argument name="resourceModel" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\DomainLog</argument>
+        </arguments>
+    </type>
+    <type name="Visus\AdminSsoLogin\Model\ResourceModel\ServiceProviderKeyLog\Grid\Collection">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">visus_admin_sso_sp_key_log</argument>
+            <argument name="resourceModel" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\ServiceProviderKeyLog</argument>
+        </arguments>
+    </type>
+    <virtualType name="Visus\AdminSsoLogin\Model\ResourceModel\Provider\Grid\Collection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">visus_admin_sso_provider</argument>
+            <argument name="resourceModel" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\Provider</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Model\ResourceModel\Domain\Grid\Collection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">visus_admin_sso_domain</argument>
+            <argument name="resourceModel" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\Domain</argument>
+        </arguments>
+    </virtualType>
+    <type name="Visus\AdminSsoLogin\Model\ResourceModel\ServiceProviderKey\Grid\Collection">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">visus_admin_sso_sp_key</argument>
+            <argument name="resourceModel" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\ServiceProviderKey</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="visus_admin_sso_login_log_listing_data_source" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\LoginLog\Grid\Collection</item>
+                <item name="visus_admin_sso_provider_log_listing_data_source" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\ProviderLog\Grid\Collection</item>
+                <item name="visus_admin_sso_domain_log_listing_data_source" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\DomainLog\Grid\Collection</item>
+                <item name="visus_admin_sso_sp_key_log_listing_data_source" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\ServiceProviderKeyLog\Grid\Collection</item>
+                <item name="visus_admin_sso_provider_listing_data_source" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\Provider\Grid\Collection</item>
+                <item name="visus_admin_sso_domain_listing_data_source" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\Domain\Grid\Collection</item>
+                <item name="visus_admin_sso_sp_key_listing_data_source" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\ServiceProviderKey\Grid\Collection</item>
+                <item name="visus_admin_sso_api_token_listing_data_source" xsi:type="string">Visus\AdminSsoLogin\Model\ResourceModel\ApiToken\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="Visus\AdminSsoLogin\Cron\CleanLoginLog" type="Visus\AdminSsoLogin\Cron\CleanLog">
+        <arguments>
+            <argument name="logRepository" xsi:type="object">Visus\AdminSsoLogin\Api\LoginLogRepositoryInterface</argument>
+            <argument name="lifetimePath" xsi:type="const">Visus\AdminSsoLogin\Model\Config::XML_PATH_LOGIN_LOG_LIFETIME</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Cron\CleanProviderLog" type="Visus\AdminSsoLogin\Cron\CleanLog">
+        <arguments>
+            <argument name="logRepository" xsi:type="object">Visus\AdminSsoLogin\Api\ProviderLogRepositoryInterface</argument>
+            <argument name="lifetimePath" xsi:type="const">Visus\AdminSsoLogin\Model\Config::XML_PATH_PROVIDER_LOG_LIFETIME</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Cron\CleanDomainLog" type="Visus\AdminSsoLogin\Cron\CleanLog">
+        <arguments>
+            <argument name="logRepository" xsi:type="object">Visus\AdminSsoLogin\Api\DomainLogRepositoryInterface</argument>
+            <argument name="lifetimePath" xsi:type="const">Visus\AdminSsoLogin\Model\Config::XML_PATH_DOMAIN_LOG_LIFETIME</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Cron\CleanSpKeyLog" type="Visus\AdminSsoLogin\Cron\CleanLog">
+        <arguments>
+            <argument name="logRepository" xsi:type="object">Visus\AdminSsoLogin\Api\ServiceProviderKeyLogRepositoryInterface</argument>
+            <argument name="lifetimePath" xsi:type="const">Visus\AdminSsoLogin\Model\Config::XML_PATH_SP_KEY_LOG_LIFETIME</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Cron\RepairProviderAuditTriggers" type="Visus\AdminSsoLogin\Cron\RepairAuditTriggers">
+        <arguments>
+            <argument name="auditTriggers" xsi:type="object">Visus\AdminSsoLogin\Model\ResourceModel\Provider\AuditTriggers</argument>
+            <argument name="entityLabel" xsi:type="string">provider</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Cron\RepairDomainAuditTriggers" type="Visus\AdminSsoLogin\Cron\RepairAuditTriggers">
+        <arguments>
+            <argument name="auditTriggers" xsi:type="object">Visus\AdminSsoLogin\Model\ResourceModel\Domain\AuditTriggers</argument>
+            <argument name="entityLabel" xsi:type="string">domain</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Cron\RepairSpKeyAuditTriggers" type="Visus\AdminSsoLogin\Cron\RepairAuditTriggers">
+        <arguments>
+            <argument name="auditTriggers" xsi:type="object">Visus\AdminSsoLogin\Model\ResourceModel\ServiceProviderKey\AuditTriggers</argument>
+            <argument name="entityLabel" xsi:type="string">service provider key</argument>
+        </arguments>
+    </virtualType>
+</config>

@@ -1,0 +1,19 @@
+<input class="admin__control-text" type="text"
+    data-bind="
+        event: {change: userChanges},
+        value: value,
+        hasFocus: focused,
+        valueUpdate: valueUpdate,
+        attr: {
+            name: inputName,
+            placeholder: placeholder,
+            'aria-describedby': noticeId,
+            id: uid,
+            disabled: disabled,
+            maxlength: 255,
+            list: suggestionsId,
+            autocomplete: 'off'
+    }">
+<datalist data-bind="attr: {id: suggestionsId}, foreach: suggestions">
+    <option data-bind="attr: {value: name, label: $parent.getSuggestionLabel($data)}"></option>
+</datalist>

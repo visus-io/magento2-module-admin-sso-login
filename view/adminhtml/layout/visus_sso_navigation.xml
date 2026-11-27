@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="left">
+            <block class="Visus\AdminSsoLogin\Block\Adminhtml\Navigation" name="visus_sso.navigation"/>
+        </referenceContainer>
+        <!-- The admin__scope-old wrapper of the 2-column layout comes from an old admin design. It resets box-sizing
+             and breaks the grid toolbar. The core changes its class in the same way (cms_block_index.xml,
+             customer_index_edit.xml). -->
+        <referenceContainer name="admin.scope.col.wrap" htmlClass="admin__old"/>
+    </body>
+</page>

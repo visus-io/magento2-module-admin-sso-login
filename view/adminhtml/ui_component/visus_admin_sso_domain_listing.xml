@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">visus_admin_sso_domain_listing.visus_admin_sso_domain_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="add" class="Visus\AdminSsoLogin\Block\Adminhtml\Domain\AddButton"/>
+        </buttons>
+        <spinner>visus_admin_sso_domain_listing_columns</spinner>
+        <deps>
+            <dep>visus_admin_sso_domain_listing.visus_admin_sso_domain_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="visus_admin_sso_domain_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">domain_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>Visus_AdminSsoLogin::domain</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider" name="visus_admin_sso_domain_listing_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>domain_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <listingToolbar name="listing_top">
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters"/>
+        <massaction name="listing_massaction" component="Visus_AdminSsoLogin/js/grid/identity-massactions">
+            <action name="delete">
+                <settings>
+                    <confirm>
+                        <message translate="true">Delete the selected domains? Their users who never signed in through SSO will no longer have to. A user that a provider links still signs in through SSO.</message>
+                        <title translate="true">Delete Domains</title>
+                    </confirm>
+                    <url path="visus_sso/domain/massDelete"/>
+                    <type>delete</type>
+                    <label translate="true">Delete</label>
+                </settings>
+            </action>
+        </massaction>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    <columns name="visus_admin_sso_domain_listing_columns">
+        <selectionsColumn name="ids" sortOrder="0">
+            <settings>
+                <indexField>domain_id</indexField>
+            </settings>
+        </selectionsColumn>
+        <column name="domain_id" sortOrder="10">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">ID</label>
+            </settings>
+        </column>
+        <column name="domain" sortOrder="20">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Domain</label>
+                <sorting>asc</sorting>
+            </settings>
+        </column>
+        <column name="provider_id" component="Magento_Ui/js/grid/columns/select" sortOrder="30">
+            <settings>
+                <options class="Visus\AdminSsoLogin\Model\Source\ProviderOptions"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Provider</label>
+            </settings>
+        </column>
+        <column name="is_verified" component="Magento_Ui/js/grid/columns/select" sortOrder="33">
+            <settings>
+                <options class="Magento\Config\Model\Config\Source\Yesno"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Verified</label>
+            </settings>
+        </column>
+        <column name="verified_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="36">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Verified At</label>
+            </settings>
+        </column>
+        <column name="created_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="40">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Created</label>
+            </settings>
+        </column>
+        <column name="updated_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="50">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Updated</label>
+            </settings>
+        </column>
+        <actionsColumn name="actions" class="Visus\AdminSsoLogin\Ui\Component\Listing\Column\DomainActions" component="Visus_AdminSsoLogin/js/grid/columns/identity-actions" sortOrder="200">
+            <settings>
+                <indexField>domain_id</indexField>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

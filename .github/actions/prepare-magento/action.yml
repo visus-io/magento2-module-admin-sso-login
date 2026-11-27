@@ -1,0 +1,145 @@
+name: Prepare Magento
+description: >-
+  Install PHP and Composer. Create a Magento Open Source project from
+  repo.magento.com. Copy the module to app/code/Visus/AdminSsoLogin,
+  and require the Composer packages that the module needs.
+  Check out the module to the "module" path before you use this action.
+  This action does not install the database.
+
+inputs:
+  php-version:
+    description: "The PHP version. Example: 8.4."
+    required: true
+  magento-version:
+    description: "The magento/project-community-edition version. Example: 2.4.8-p5."
+    required: true
+  composer-username:
+    description: The repo.magento.com public key. Use a secret.
+    required: true
+  composer-password:
+    description: The repo.magento.com private key. Use a secret.
+    required: true
+  module-path:
+    description: The module path, relative to the workspace.
+    required: false
+    default: module
+  composer-version:
+    description: "The Composer version. The Adobe Commerce system requirements specify this version."
+    required: false
+    default: '2.10'
+  compile-di:
+    description: >-
+      Set to "true" to enable all modules and compile the dependency injection configuration.
+      The integration tests use the compiled configuration. Without it, Magento 2.4.8 is
+      approximately 7 times slower.
+    required: false
+    default: 'false'
+
+outputs:
+  magento-root:
+    description: The absolute path of the Magento root.
+    value: ${{ steps.paths.outputs.magento-root }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install PHP
+      uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      with:
+        php-version: ${{ inputs.php-version }}
+        extensions: bcmath, ctype, curl, dom, gd, intl, mbstring, openssl, pdo_mysql, simplexml, soap, sockets, sodium, xsl, zip
+        ini-values: memory_limit=-1
+        coverage: none
+        tools: composer:${{ inputs.composer-version }}
+
+    - name: Set paths
+      id: paths
+      shell: bash
+      run: |
+        echo "magento-root=${RUNNER_TEMP}/magento" >> "$GITHUB_OUTPUT"
+        echo "composer-cache=$(composer config --global cache-dir)" >> "$GITHUB_OUTPUT"
+        echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
+    # The project does not have a lock file. Thus each week the cache receives the latest dependencies.
+    # The cache does not contain the module or the generated code.
+    - name: Restore Magento
+      id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.paths.outputs.magento-root }}
+        key: magento-${{ runner.os }}-php${{ inputs.php-version }}-${{ inputs.magento-version }}-${{ steps.paths.outputs.week }}
+
+    - name: Restore Composer cache
+      if: steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.paths.outputs.composer-cache }}
+        key: composer-${{ runner.os }}-php${{ inputs.php-version }}-magento${{ inputs.magento-version }}
+        restore-keys: |
+          composer-${{ runner.os }}-php${{ inputs.php-version }}-
+
+    # The installation of the module dependencies needs the credentials too, also when the cache has Magento.
+    - name: Set Composer credentials
+      shell: bash
+      env:
+        MAGENTO_COMPOSER_USERNAME: ${{ inputs.composer-username }}
+        MAGENTO_COMPOSER_PASSWORD: ${{ inputs.composer-password }}
+      run: |
+        if [ -z "$MAGENTO_COMPOSER_USERNAME" ] || [ -z "$MAGENTO_COMPOSER_PASSWORD" ]; then
+          echo "::error::The MAGENTO_COMPOSER_USERNAME or MAGENTO_COMPOSER_PASSWORD secret is not available."
+          exit 1
+        fi
+        composer config --global http-basic.repo.magento.com "$MAGENTO_COMPOSER_USERNAME" "$MAGENTO_COMPOSER_PASSWORD"
+
+    - name: Create Magento project
+      if: steps.restore.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        MAGENTO_VERSION: ${{ inputs.magento-version }}
+        MAGENTO_ROOT: ${{ steps.paths.outputs.magento-root }}
+      run: |
+        composer create-project \
+          --repository-url=https://repo.magento.com/ \
+          --no-interaction --no-progress \
+          "magento/project-community-edition=${MAGENTO_VERSION}" \
+          "$MAGENTO_ROOT"
+
+    # Save before the job copies the module. If another job saved the key first, the step shows a warning only.
+    - name: Save Magento
+      if: steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.paths.outputs.magento-root }}
+        key: ${{ steps.restore.outputs.cache-primary-key }}
+
+    - name: Copy module
+      shell: bash
+      env:
+        MODULE_PATH: ${{ github.workspace }}/${{ inputs.module-path }}
+        MAGENTO_ROOT: ${{ steps.paths.outputs.magento-root }}
+      run: |
+        mkdir -p "$MAGENTO_ROOT/app/code/Visus/AdminSsoLogin"
+        rsync -a --exclude .git --exclude .github "$MODULE_PATH/" "$MAGENTO_ROOT/app/code/Visus/AdminSsoLogin/"
+
+    # Composer does not read the composer.json file of a module in app/code. Thus require the packages of the
+    # module that Magento does not supply: all except PHP, the PHP extensions and the Magento packages.
+    - name: Install module dependencies
+      shell: bash
+      working-directory: ${{ steps.paths.outputs.magento-root }}
+      env:
+        MODULE_PATH: ${{ github.workspace }}/${{ inputs.module-path }}
+      run: |
+        mapfile -t packages < <(jq -r '.require // {} | to_entries[]
+          | select(.key | test("^(php$|ext-|magento/)") | not)
+          | "\(.key):\(.value)"' "$MODULE_PATH/composer.json")
+        if [ "${#packages[@]}" -gt 0 ]; then
+          composer require --no-interaction --no-progress "${packages[@]}"
+        fi
+
+    - name: Compile dependency injection
+      if: inputs.compile-di == 'true'
+      shell: bash
+      working-directory: ${{ steps.paths.outputs.magento-root }}
+      run: |
+        bin/magento module:enable --all
+        bin/magento setup:di:compile

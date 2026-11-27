@@ -1,0 +1,43 @@
+name: Documentation
+description: Report a problem with the documentation
+title: '[Docs]: '
+labels: ['Status: Review Needed', 'Priority: Low']
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Page
+      description: Give the URL of the page, or the file name.
+      placeholder: https://m2-admin-sso-login.projects.visus.io/getting-started/quick-start/
+    validations:
+      required: true
+
+  - type: dropdown
+    id: issue-type
+    attributes:
+      label: Problem Type
+      options:
+        - Incorrect or old information
+        - Missing information
+        - Unclear text
+        - Broken link or image
+        - Typo or formatting
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Tell us what is wrong with the text.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested Text
+      description: Give the correct text, if you know it.
+    validations:
+      required: false

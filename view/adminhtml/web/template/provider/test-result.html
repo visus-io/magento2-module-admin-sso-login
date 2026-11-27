@@ -1,0 +1,120 @@
+<div class="visus-sso-test">
+    <% if (data.success) { %>
+    <div class="message message-success success"><div><%- $t('The identity provider sent a valid response, and a login would succeed.') %></div></div>
+    <% } else if (data.verified) { %>
+    <div class="message message-warning warning"><div><%- $t('The response is valid, but a login would be refused.') %> <%- data.failure_reason %></div></div>
+    <% } else { %>
+    <div class="message message-error error"><div><%- $t('The test failed.') %> <%- data.failure_reason %></div></div>
+    <% } %>
+
+    <% if (!data.verified && (data.name_id || data.attributes.length)) { %>
+    <p class="visus-sso-test-unverified"><strong><%- $t('Unverified:') %></strong> <%- $t('the response failed the checks, so the data below may not come from the identity provider.') %></p>
+    <% } %>
+
+    <% if (data.issuer || data.name_id) { %>
+    <h3><%- $t('Subject') %></h3>
+    <table class="data-table admin__table-secondary">
+        <tbody>
+        <% if (data.provider_name) { %><tr><th><%- $t('Provider') %></th><td><%- data.provider_name %></td></tr><% } %>
+        <% if (data.issuer) { %><tr><th><%- $t('Issuer') %></th><td><%- data.issuer %></td></tr><% } %>
+        <% if (data.name_id) { %>
+        <tr><th><%- $t('NameID') %></th><td><%- data.name_id.value %></td></tr>
+        <tr><th><%- $t('NameID Format') %></th><td><%- data.name_id.format || $t('(none)') %></td></tr>
+        <% } %>
+        <% if (data.authn_context_class) { %><tr><th><%- $t('Authentication Context') %></th><td><%- data.authn_context_class %></td></tr><% } %>
+        <% if (data.phishing_resistant !== null && data.phishing_resistant !== undefined) { %>
+        <tr>
+            <th><%- $t('Phishing-Resistant Method') %></th>
+            <td>
+                <%- data.phishing_resistant
+                    ? $t('Yes: a login would skip the two-factor authentication of Magento.')
+                    : $t('No: a login would require the two-factor authentication of Magento.') %>
+            </td>
+        </tr>
+        <% } %>
+        <% if (data.session_not_on_or_after) { %><tr><th><%- $t('IdP Session Ends') %></th><td><%- data.session_not_on_or_after %></td></tr><% } %>
+        </tbody>
+    </table>
+    <% } %>
+
+    <% if (data.name_id || data.attributes.length) { %>
+    <h3><%- $t('Attributes') %></h3>
+    <% if (data.attributes.length) { %>
+    <table class="data-table admin__table-secondary">
+        <thead><tr><th><%- $t('Name') %></th><th><%- $t('Friendly Name') %></th><th><%- $t('Values') %></th></tr></thead>
+        <tbody>
+        <% _.each(data.attributes, function (attribute) { %>
+        <tr>
+            <td><%- attribute.name %></td>
+            <td><%- attribute.friendlyName || '' %></td>
+            <td><% _.each(attribute.values, function (value) { %><div><%- value %></div><% }); %></td>
+        </tr>
+        <% }); %>
+        </tbody>
+    </table>
+    <% } else { %>
+    <p><%- $t('The assertion has no attributes.') %></p>
+    <% } %>
+    <% } %>
+
+    <% if (data.mapped) { %>
+    <h3><%- $t('Mapping') %></h3>
+    <table class="data-table admin__table-secondary">
+        <tbody>
+        <% _.each(data.mapped.user_fields, function (value, field) { %>
+        <tr><th><%- field %></th><td><%- value %></td></tr>
+        <% }); %>
+        <% _.each(data.mapped.custom_attributes, function (values, code) { %>
+        <tr><th><%- code %></th><td><%- values.join(', ') %></td></tr>
+        <% }); %>
+        <tr>
+            <th><%- $t('Role') %></th>
+            <td>
+                <%- data.mapped.role_name || (data.mapped.role_id === null ? $t('(none)') : '#' + data.mapped.role_id) %>
+                (<%- data.mapped.is_denied ? $t('no rule matches, and the provider denies the user')
+                    : data.mapped.is_role_matched ? $t('a role rule matches') : $t('the default role') %>)
+            </td>
+        </tr>
+        <tr>
+            <th><%- $t('Authentication Methods') %></th>
+            <td>
+                <% if (data.mapped.amr_values.length) { %>
+                <%- data.mapped.amr_values.join(', ') %>
+                (<%- data.mapped.amr_attribute %>)
+                <% } else { %>
+                <%- $t('(none: the IdP sent no authentication methods claim)') %>
+                <% } %>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <% } %>
+
+    <% if (data.user_match) { %>
+    <h3><%- $t('Admin User') %></h3>
+    <p>
+        <% if (data.user_match.outcome === 'existing') { %>
+        <%- $t('The NameID is linked to the admin user %1.').replace('%1', data.user_match.username) %>
+        <% } else if (data.user_match.outcome === 'link') { %>
+        <%- $t('A login would link the admin user %1, which has the email address.').replace('%1', data.user_match.username) %>
+        <% } else if (data.user_match.outcome === 'create') { %>
+        <%- $t('A login would create a new admin user.') %>
+        <% } else { %>
+        <%- $t('A login would be refused:') %> <%- data.user_match.reason %>
+        <% if (data.user_match.username) { %>(<%- $t('admin user %1').replace('%1', data.user_match.username) %>)<% } %>
+        <% } %>
+        <% if (data.user_match.outcome !== 'refused' && data.user_match.role_id !== null) { %>
+        <%- $t('Its role would be %1.').replace('%1', data.user_match.role_name || '#' + data.user_match.role_id) %>
+        <% } %>
+    </p>
+    <% } %>
+
+    <% if (data.raw_xml) { %>
+    <details class="visus-sso-test-xml">
+        <summary><%- $t('SAML Response') %></summary>
+        <pre><%- data.raw_xml %></pre>
+    </details>
+    <% } %>
+
+    <p class="visus-sso-test-note"><%- $t('The test used the saved settings of the provider. It logged nobody in, and changed no admin user.') %></p>
+</div>

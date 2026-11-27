@@ -1,0 +1,26 @@
+<!--@subject {{var title}} @-->
+<!--@vars {
+"var store.frontend_name":"Store Name",
+"var title":"Notice Title",
+"var description":"Notice Description",
+"var key_id":"Service Provider Key ID",
+"var expires_at":"Certificate Expiry Time",
+"var days_left":"Days Until The Certificate Expires",
+"var keys_url":"Service Provider Keys Admin URL"
+} @-->
+
+{{trans "Hello,"}}
+
+{{var description}}
+
+{{trans "To replace the certificate:"}}
+
+{{trans "1. Open the service provider keys in the admin, and generate a new key, or add an existing key:"}}
+{{var keys_url}}
+
+{{trans "2. Give the new certificate to each identity provider, for example with the service provider metadata of the provider."}}
+
+{{trans "3. Once every identity provider uses the new certificate, deactivate the old key."}}
+
+{{trans "Thank you,"}}
+{{var store.frontend_name}}

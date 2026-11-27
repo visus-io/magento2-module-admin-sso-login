@@ -1,0 +1,859 @@
+<?xml version="1.0"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">visus_admin_sso_provider_form.visus_admin_sso_provider_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Identity Provider</item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="back" class="Visus\AdminSsoLogin\Block\Adminhtml\Edit\BackButton"/>
+            <button name="delete" class="Visus\AdminSsoLogin\Block\Adminhtml\Provider\DeleteButton"/>
+            <button name="import_metadata" class="Visus\AdminSsoLogin\Block\Adminhtml\Provider\ImportMetadataButton"/>
+            <button name="download_metadata" class="Visus\AdminSsoLogin\Block\Adminhtml\Provider\DownloadMetadataButton"/>
+            <button name="test_connection" class="Visus\AdminSsoLogin\Block\Adminhtml\Provider\TestButton"/>
+            <button name="save_and_continue" class="Visus\AdminSsoLogin\Block\Adminhtml\Provider\SaveAndContinueButton"/>
+            <button name="save" class="Visus\AdminSsoLogin\Block\Adminhtml\Provider\SaveButton"/>
+        </buttons>
+        <namespace>visus_admin_sso_provider_form</namespace>
+        <dataScope>data</dataScope>
+        <deps>
+            <dep>visus_admin_sso_provider_form.visus_admin_sso_provider_form_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="visus_admin_sso_provider_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+            </item>
+        </argument>
+        <settings>
+            <submitUrl path="visus_sso/provider/save"/>
+        </settings>
+        <aclResource>Visus_AdminSsoLogin::provider_save</aclResource>
+        <dataProvider class="Visus\AdminSsoLogin\Ui\DataProvider\Provider\FormDataProvider" name="visus_admin_sso_provider_form_data_source">
+            <settings>
+                <requestFieldName>provider_id</requestFieldName>
+                <primaryFieldName>provider_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <fieldset name="general" sortOrder="10">
+        <settings>
+            <label translate="true">General</label>
+        </settings>
+            <field name="provider_id" formElement="input" sortOrder="0">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">ID</label>
+                    <dataScope>provider_id</dataScope>
+                    <visible>false</visible>
+                </settings>
+            </field>
+            <field name="code" formElement="input" sortOrder="10">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <validation>
+                        <rule name="required-entry" xsi:type="boolean">true</rule>
+                        <rule name="max_text_length" xsi:type="number">64</rule>
+                    </validation>
+                    <dataType>text</dataType>
+                    <label translate="true">Code</label>
+                    <dataScope>code</dataScope>
+                    <notice translate="true">Lowercase letters, digits, "_" and "-". The SSO URLs contain the code, so you cannot change it after the creation.</notice>
+                </settings>
+            </field>
+            <field name="name" formElement="input" sortOrder="20">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <validation>
+                        <rule name="required-entry" xsi:type="boolean">true</rule>
+                        <rule name="max_text_length" xsi:type="number">255</rule>
+                    </validation>
+                    <dataType>text</dataType>
+                    <label translate="true">Name</label>
+                    <dataScope>name</dataScope>
+                    <notice translate="true">The login page shows this name on the sign-in button.</notice>
+                </settings>
+            </field>
+            <field name="is_active" formElement="checkbox" sortOrder="30">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                        <item name="default" xsi:type="number">0</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>boolean</dataType>
+                    <label translate="true">Active</label>
+                    <dataScope>is_active</dataScope>
+                </settings>
+                <formElements>
+                    <checkbox>
+                        <settings>
+                            <valueMap>
+                                <map name="false" xsi:type="number">0</map>
+                                <map name="true" xsi:type="number">1</map>
+                            </valueMap>
+                            <prefer>toggle</prefer>
+                        </settings>
+                    </checkbox>
+                </formElements>
+            </field>
+    </fieldset>
+    <fieldset name="service_provider" sortOrder="15">
+        <settings>
+            <label translate="true">Service Provider</label>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+        </settings>
+            <field name="sp_entity_id" formElement="textarea" sortOrder="10">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                        <item name="component" xsi:type="string">Visus_AdminSsoLogin/js/form/element/copyable-textarea</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">SP Entity ID</label>
+                    <dataScope>sp_entity_id</dataScope>
+                    <disabled>true</disabled>
+                    <notice translate="true">The identifier of Magento at the IdP, also called the audience. You can also give the IdP the metadata file. Use "Download SP Metadata".</notice>
+                </settings>
+                <formElements>
+                    <textarea>
+                        <settings>
+                            <rows>2</rows>
+                        </settings>
+                    </textarea>
+                </formElements>
+            </field>
+            <field name="sp_acs_url" formElement="textarea" sortOrder="20">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                        <item name="component" xsi:type="string">Visus_AdminSsoLogin/js/form/element/copyable-textarea</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">ACS URL</label>
+                    <dataScope>sp_acs_url</dataScope>
+                    <disabled>true</disabled>
+                    <notice translate="true">The URL where the IdP posts its responses, also called the reply URL.</notice>
+                </settings>
+                <formElements>
+                    <textarea>
+                        <settings>
+                            <rows>2</rows>
+                        </settings>
+                    </textarea>
+                </formElements>
+            </field>
+    </fieldset>
+    <fieldset name="identity_provider" sortOrder="20">
+        <settings>
+            <label translate="true">Identity Provider</label>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+        </settings>
+            <field name="idp_entity_id" formElement="input" sortOrder="10">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <validation>
+                        <rule name="max_text_length" xsi:type="number">1024</rule>
+                    </validation>
+                    <dataType>text</dataType>
+                    <label translate="true">IdP Entity ID</label>
+                    <dataScope>idp_entity_id</dataScope>
+                    <notice translate="true">An active provider must have this value. To set up a new IdP, save the provider as inactive, give the IdP the service provider values, then import the IdP metadata.</notice>
+                </settings>
+            </field>
+            <field name="idp_sso_url" formElement="input" sortOrder="20">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <validation>
+                        <rule name="validate-url" xsi:type="boolean">true</rule>
+                        <rule name="max_text_length" xsi:type="number">1024</rule>
+                    </validation>
+                    <dataType>text</dataType>
+                    <label translate="true">IdP Single Sign-On URL</label>
+                    <dataScope>idp_sso_url</dataScope>
+                    <notice translate="true">HTTPS URL that receives the authentication requests (HTTP-Redirect binding).</notice>
+                </settings>
+            </field>
+            <field name="idp_x509_cert" formElement="textarea" sortOrder="30">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <validation>
+                    </validation>
+                    <dataType>text</dataType>
+                    <label translate="true">IdP Signing Certificates</label>
+                    <dataScope>idp_x509_cert</dataScope>
+                    <notice translate="true">One or more certificates in PEM format. Add the next certificate before the IdP rotates its key.</notice>
+                </settings>
+                <formElements>
+                    <textarea>
+                        <settings>
+                            <rows>10</rows>
+                        </settings>
+                    </textarea>
+                </formElements>
+            </field>
+            <field name="idp_x509_cert_summary" formElement="input" sortOrder="40">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Current Certificates</label>
+                    <dataScope>idp_x509_cert_summary</dataScope>
+                    <elementTmpl>ui/form/element/text</elementTmpl>
+                </settings>
+            </field>
+            <field name="name_id_format" formElement="select" sortOrder="60">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Requested NameID Format</label>
+                    <dataScope>name_id_format</dataScope>
+                </settings>
+                <formElements>
+                    <select>
+                        <settings>
+                            <options class="Visus\AdminSsoLogin\Model\Source\NameIdFormat"/>
+                            <caption translate="true">Let the IdP choose</caption>
+                        </settings>
+                    </select>
+                </formElements>
+            </field>
+    </fieldset>
+    <fieldset name="provisioning" sortOrder="30">
+        <settings>
+            <label translate="true">Provisioning</label>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+        </settings>
+            <field name="auto_provision" formElement="checkbox" sortOrder="10">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                        <item name="default" xsi:type="number">0</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>boolean</dataType>
+                    <label translate="true">Create Admin User On First Login</label>
+                    <dataScope>auto_provision</dataScope>
+                    <notice translate="true">Without this option, an admin user must exist and have the email address that the IdP sends.</notice>
+                </settings>
+                <formElements>
+                    <checkbox>
+                        <settings>
+                            <valueMap>
+                                <map name="false" xsi:type="number">0</map>
+                                <map name="true" xsi:type="number">1</map>
+                            </valueMap>
+                            <prefer>toggle</prefer>
+                        </settings>
+                    </checkbox>
+                </formElements>
+            </field>
+            <field name="default_role_id" formElement="select" sortOrder="20">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Role For Provisioned Users</label>
+                    <dataScope>default_role_id</dataScope>
+                    <notice translate="true">Necessary when the provider creates admin users, unless the role rules deny the users that match no rule.</notice>
+                </settings>
+                <formElements>
+                    <select>
+                        <settings>
+                            <options class="Visus\AdminSsoLogin\Model\Source\AdminRole"/>
+                            <caption translate="true">-- Please Select --</caption>
+                        </settings>
+                    </select>
+                </formElements>
+            </field>
+    </fieldset>
+    <fieldset name="attribute_mapping" sortOrder="40">
+        <settings>
+            <label translate="true">Attribute Mapping</label>
+            <collapsible>true</collapsible>
+            <opened>false</opened>
+        </settings>
+            <field name="attribute_preset" formElement="select" component="Visus_AdminSsoLogin/js/form/element/attribute-preset" sortOrder="5">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Load Preset</label>
+                    <dataScope>attribute_preset</dataScope>
+                    <notice translate="true">This fills in the usual attribute names of the IdP. Compare them with the claims that your IdP sends.</notice>
+                </settings>
+                <formElements>
+                    <select>
+                        <settings>
+                            <options class="Visus\AdminSsoLogin\Model\Source\AttributePreset"/>
+                            <caption translate="true">-- Choose an IdP --</caption>
+                        </settings>
+                    </select>
+                </formElements>
+            </field>
+            <field name="attribute_email" formElement="input" component="Visus_AdminSsoLogin/js/form/element/attribute-input" sortOrder="10">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Email Attribute</label>
+                    <dataScope>settings.attribute_mapping.email</dataScope>
+                    <notice translate="true">Leave empty to use the NameID as the email address.</notice>
+                </settings>
+            </field>
+            <field name="attribute_firstname" formElement="input" component="Visus_AdminSsoLogin/js/form/element/attribute-input" sortOrder="20">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">First Name Attribute</label>
+                    <dataScope>settings.attribute_mapping.firstname</dataScope>
+                </settings>
+            </field>
+            <field name="attribute_lastname" formElement="input" component="Visus_AdminSsoLogin/js/form/element/attribute-input" sortOrder="30">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Last Name Attribute</label>
+                    <dataScope>settings.attribute_mapping.lastname</dataScope>
+                </settings>
+            </field>
+            <dynamicRows name="additional_user_fields" sortOrder="50">
+                <settings>
+                    <label translate="true">Additional User Fields</label>
+                    <addButtonLabel translate="true">Add User Field</addButtonLabel>
+                    <dataScope>settings.additional_user_fields</dataScope>
+                    <componentType>dynamicRows</componentType>
+                    <recordTemplate>record</recordTemplate>
+                    <dndConfig>
+                        <param name="enabled" xsi:type="boolean">false</param>
+                    </dndConfig>
+                    <notice translate="true">Other admin user fields that an IdP attribute fills.</notice>
+                </settings>
+                <container name="record" component="Magento_Ui/js/dynamic-rows/record">
+                    <argument name="data" xsi:type="array">
+                        <item name="config" xsi:type="array">
+                            <item name="isTemplate" xsi:type="boolean">true</item>
+                            <item name="is_collection" xsi:type="boolean">true</item>
+                            <item name="componentType" xsi:type="string">container</item>
+                        </item>
+                    </argument>
+                    <field name="field" formElement="select" sortOrder="10">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Admin User Field</label>
+                            <dataScope>field</dataScope>
+                            <validation>
+                                <rule name="required-entry" xsi:type="boolean">true</rule>
+                            </validation>
+                        </settings>
+                        <formElements>
+                            <select>
+                                <settings>
+                                    <options class="Visus\AdminSsoLogin\Model\Source\UserField"/>
+                                    <caption translate="true">-- Please Select --</caption>
+                                </settings>
+                            </select>
+                        </formElements>
+                    </field>
+                    <field name="attribute" formElement="input" component="Visus_AdminSsoLogin/js/form/element/attribute-input" sortOrder="20">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">IdP Attribute</label>
+                            <dataScope>attribute</dataScope>
+                            <validation>
+                                <rule name="required-entry" xsi:type="boolean">true</rule>
+                            </validation>
+                        </settings>
+                    </field>
+                    <actionDelete template="Magento_Backend/dynamic-rows/cells/action-delete" sortOrder="90">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Actions</label>
+                            <componentType>actionDelete</componentType>
+                        </settings>
+                    </actionDelete>
+                </container>
+            </dynamicRows>
+            <dynamicRows name="custom_attributes" sortOrder="60">
+                <settings>
+                    <label translate="true">Custom Attributes</label>
+                    <addButtonLabel translate="true">Add Custom Attribute</addButtonLabel>
+                    <dataScope>settings.custom_attributes</dataScope>
+                    <componentType>dynamicRows</componentType>
+                    <recordTemplate>record</recordTemplate>
+                    <dndConfig>
+                        <param name="enabled" xsi:type="boolean">false</param>
+                    </dndConfig>
+                    <notice translate="true">IdP attributes to keep with the linked identity at each login, such as a department or an employee number. The code starts with a lowercase letter, and has lowercase letters, digits and "_".</notice>
+                </settings>
+                <container name="record" component="Magento_Ui/js/dynamic-rows/record">
+                    <argument name="data" xsi:type="array">
+                        <item name="config" xsi:type="array">
+                            <item name="isTemplate" xsi:type="boolean">true</item>
+                            <item name="is_collection" xsi:type="boolean">true</item>
+                            <item name="componentType" xsi:type="string">container</item>
+                        </item>
+                    </argument>
+                    <field name="code" formElement="input" sortOrder="10">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Code</label>
+                            <dataScope>code</dataScope>
+                            <validation>
+                                <rule name="required-entry" xsi:type="boolean">true</rule>
+                            </validation>
+                        </settings>
+                    </field>
+                    <field name="attribute" formElement="input" component="Visus_AdminSsoLogin/js/form/element/attribute-input" sortOrder="20">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">IdP Attribute</label>
+                            <dataScope>attribute</dataScope>
+                            <validation>
+                                <rule name="required-entry" xsi:type="boolean">true</rule>
+                            </validation>
+                        </settings>
+                    </field>
+                    <actionDelete template="Magento_Backend/dynamic-rows/cells/action-delete" sortOrder="90">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Actions</label>
+                            <componentType>actionDelete</componentType>
+                        </settings>
+                    </actionDelete>
+                </container>
+            </dynamicRows>
+    </fieldset>
+    <fieldset name="role_mapping" sortOrder="45">
+        <settings>
+            <label translate="true">Role Mapping</label>
+            <collapsible>true</collapsible>
+            <opened>false</opened>
+        </settings>
+            <field name="role_attribute" formElement="input" component="Visus_AdminSsoLogin/js/form/element/attribute-input" sortOrder="10">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Group Attribute</label>
+                    <dataScope>settings.role_mapping.attribute</dataScope>
+                    <notice translate="true">The IdP attribute that lists the groups or roles of the user.</notice>
+                </settings>
+            </field>
+            <dynamicRows name="role_rules" sortOrder="20">
+                <settings>
+                    <label translate="true">Role Rules</label>
+                    <addButtonLabel translate="true">Add Rule</addButtonLabel>
+                    <dataScope>settings.role_mapping.rules</dataScope>
+                    <componentType>dynamicRows</componentType>
+                    <recordTemplate>record</recordTemplate>
+                    <dndConfig>
+                        <param name="enabled" xsi:type="boolean">true</param>
+                    </dndConfig>
+                    <notice translate="true">The module checks the rules in order, and the first rule that matches applies. If no rule matches, the user gets the role for provisioned users. Drag the rows to change their order.</notice>
+                </settings>
+                <container name="record" component="Magento_Ui/js/dynamic-rows/record">
+                    <argument name="data" xsi:type="array">
+                        <item name="config" xsi:type="array">
+                            <item name="isTemplate" xsi:type="boolean">true</item>
+                            <item name="is_collection" xsi:type="boolean">true</item>
+                            <item name="componentType" xsi:type="string">container</item>
+                        </item>
+                    </argument>
+                    <field name="value" formElement="input" sortOrder="10">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Group Value</label>
+                            <dataScope>value</dataScope>
+                            <validation>
+                                <rule name="required-entry" xsi:type="boolean">true</rule>
+                            </validation>
+                        </settings>
+                    </field>
+                    <field name="role_id" formElement="select" sortOrder="20">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Admin Role</label>
+                            <dataScope>role_id</dataScope>
+                            <validation>
+                                <rule name="required-entry" xsi:type="boolean">true</rule>
+                            </validation>
+                        </settings>
+                        <formElements>
+                            <select>
+                                <settings>
+                                    <options class="Visus\AdminSsoLogin\Model\Source\AdminRole"/>
+                                    <caption translate="true">-- Please Select --</caption>
+                                </settings>
+                            </select>
+                        </formElements>
+                    </field>
+                    <actionDelete template="Magento_Backend/dynamic-rows/cells/action-delete" sortOrder="90">
+                        <settings>
+                            <dataType>text</dataType>
+                            <label translate="true">Actions</label>
+                            <componentType>actionDelete</componentType>
+                        </settings>
+                    </actionDelete>
+                </container>
+            </dynamicRows>
+            <field name="sync_on_login" formElement="checkbox" sortOrder="30">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                        <item name="default" xsi:type="number">0</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>boolean</dataType>
+                    <label translate="true">Update Role At Each Login</label>
+                    <dataScope>settings.role_mapping.sync_on_login</dataScope>
+                    <notice translate="true">Turn off to give the role only to the users that the provider creates.</notice>
+                </settings>
+                <formElements>
+                    <checkbox>
+                        <settings>
+                            <valueMap>
+                                <map name="false" xsi:type="number">0</map>
+                                <map name="true" xsi:type="number">1</map>
+                            </valueMap>
+                            <prefer>toggle</prefer>
+                        </settings>
+                    </checkbox>
+                </formElements>
+            </field>
+            <field name="deny_unmatched" formElement="checkbox" sortOrder="40">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                        <item name="default" xsi:type="number">0</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>boolean</dataType>
+                    <label translate="true">Deny Users Without A Matching Rule</label>
+                    <dataScope>settings.role_mapping.deny_unmatched</dataScope>
+                    <notice translate="true">Turn on to refuse the login of a user that matches no rule.</notice>
+                </settings>
+                <formElements>
+                    <checkbox>
+                        <settings>
+                            <valueMap>
+                                <map name="false" xsi:type="number">0</map>
+                                <map name="true" xsi:type="number">1</map>
+                            </valueMap>
+                            <prefer>toggle</prefer>
+                        </settings>
+                    </checkbox>
+                </formElements>
+            </field>
+    </fieldset>
+    <fieldset name="security" sortOrder="50">
+        <settings>
+            <label translate="true">Signing And Encryption</label>
+            <collapsible>true</collapsible>
+            <opened>false</opened>
+        </settings>
+            <field name="want_assertions_signed" formElement="checkbox" sortOrder="10">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                        <item name="default" xsi:type="number">0</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>boolean</dataType>
+                    <label translate="true">Require Signed Assertions</label>
+                    <dataScope>settings.want_assertions_signed</dataScope>
+                    <notice translate="true">Turn off only if the IdP signs the whole response instead.</notice>
+                </settings>
+                <formElements>
+                    <checkbox>
+                        <settings>
+                            <valueMap>
+                                <map name="false" xsi:type="number">0</map>
+                                <map name="true" xsi:type="number">1</map>
+                            </valueMap>
+                            <prefer>toggle</prefer>
+                        </settings>
+                    </checkbox>
+                </formElements>
+            </field>
+            <field name="want_response_signed" formElement="checkbox" sortOrder="20">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                        <item name="default" xsi:type="number">0</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>boolean</dataType>
+                    <label translate="true">Require Signed Response</label>
+                    <dataScope>settings.want_response_signed</dataScope>
+                </settings>
+                <formElements>
+                    <checkbox>
+                        <settings>
+                            <valueMap>
+                                <map name="false" xsi:type="number">0</map>
+                                <map name="true" xsi:type="number">1</map>
+                            </valueMap>
+                            <prefer>toggle</prefer>
+                        </settings>
+                    </checkbox>
+                </formElements>
+            </field>
+            <field name="want_assertions_encrypted" formElement="checkbox" sortOrder="30">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                        <item name="default" xsi:type="number">0</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>boolean</dataType>
+                    <label translate="true">Require Encrypted Assertions</label>
+                    <dataScope>settings.want_assertions_encrypted</dataScope>
+                    <notice translate="true">The IdP encrypts each assertion for the service provider certificate of the SP metadata. An active service provider key is necessary. Download the SP metadata again after you turn this on.</notice>
+                </settings>
+                <formElements>
+                    <checkbox>
+                        <settings>
+                            <valueMap>
+                                <map name="false" xsi:type="number">0</map>
+                                <map name="true" xsi:type="number">1</map>
+                            </valueMap>
+                            <prefer>toggle</prefer>
+                        </settings>
+                    </checkbox>
+                </formElements>
+            </field>
+            <field name="sign_authn_request" formElement="checkbox" sortOrder="40">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                        <item name="default" xsi:type="number">0</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>boolean</dataType>
+                    <label translate="true">Sign Authentication Requests</label>
+                    <dataScope>settings.sign_authn_request</dataScope>
+                    <notice translate="true">The module signs with the active service provider key. An active key is necessary.</notice>
+                </settings>
+                <formElements>
+                    <checkbox>
+                        <settings>
+                            <valueMap>
+                                <map name="false" xsi:type="number">0</map>
+                                <map name="true" xsi:type="number">1</map>
+                            </valueMap>
+                            <prefer>toggle</prefer>
+                        </settings>
+                    </checkbox>
+                </formElements>
+            </field>
+            <field name="signature_algorithm" formElement="select" sortOrder="50">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Signature Algorithm</label>
+                    <dataScope>settings.signature_algorithm</dataScope>
+                    <notice translate="true">The algorithm that signs the authentication requests. The module accepts each of these algorithms in the responses of the IdP.</notice>
+                </settings>
+                <formElements>
+                    <select>
+                        <settings>
+                            <options class="Visus\AdminSsoLogin\Model\Source\SignatureAlgorithm"/>
+                        </settings>
+                    </select>
+                </formElements>
+            </field>
+            <field name="digest_algorithm" formElement="select" sortOrder="60">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Digest Algorithm</label>
+                    <dataScope>settings.digest_algorithm</dataScope>
+                    <notice translate="true">The module does not use this setting yet. It accepts each of these digests in the responses of the IdP.</notice>
+                </settings>
+                <formElements>
+                    <select>
+                        <settings>
+                            <options class="Visus\AdminSsoLogin\Model\Source\DigestAlgorithm"/>
+                        </settings>
+                    </select>
+                </formElements>
+            </field>
+            <field name="requested_authn_context" formElement="multiselect" sortOrder="70">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Requested Authentication Context</label>
+                    <dataScope>settings.requested_authn_context</dataScope>
+                    <notice translate="true">Leave empty to let the IdP choose how the user authenticates.</notice>
+                </settings>
+                <formElements>
+                    <multiselect>
+                        <settings>
+                            <options class="Visus\AdminSsoLogin\Model\Source\AuthnContextClass"/>
+                        </settings>
+                    </multiselect>
+                </formElements>
+            </field>
+            <field name="authn_context_comparison" formElement="select" sortOrder="80">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="source" xsi:type="string">provider</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Authentication Context Comparison</label>
+                    <dataScope>settings.authn_context_comparison</dataScope>
+                </settings>
+                <formElements>
+                    <select>
+                        <settings>
+                            <options class="Visus\AdminSsoLogin\Model\Source\AuthnContextComparison"/>
+                        </settings>
+                    </select>
+                </formElements>
+            </field>
+    </fieldset>
+    <fieldset name="identity_verification" sortOrder="1000">
+        <settings>
+            <label translate="true">Current User Identity Verification</label>
+        </settings>
+        <field name="current_password" formElement="input" sortOrder="10">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="elementTmpl" xsi:type="string">Visus_AdminSsoLogin/form/element/password</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Your Password</label>
+                <dataScope>current_password</dataScope>
+            </settings>
+        </field>
+        <container name="reauth_button" sortOrder="20" component="Visus_AdminSsoLogin/js/form/element/reauth-button"/>
+    </fieldset>
+    <modal name="import_metadata_modal">
+        <settings>
+            <options>
+                <option name="title" xsi:type="string" translate="true">Import IdP Metadata</option>
+            </options>
+        </settings>
+        <fieldset name="import_metadata" sortOrder="10">
+            <settings>
+                <label/>
+            </settings>
+            <field name="metadata" formElement="fileUploader" component="Visus_AdminSsoLogin/js/form/element/metadata-uploader" sortOrder="10">
+                <argument name="data" xsi:type="array">
+                    <item name="config" xsi:type="array">
+                        <item name="fileInputName" xsi:type="string">metadata</item>
+                    </item>
+                </argument>
+                <settings>
+                    <dataType>text</dataType>
+                    <label translate="true">Metadata File</label>
+                    <dataScope>metadata_import</dataScope>
+                    <notice translate="true">The SAML metadata XML file of the IdP. The import fills in the form and saves nothing. Examine the values, then save the provider.</notice>
+                </settings>
+                <formElements>
+                    <fileUploader>
+                        <settings>
+                            <allowedExtensions>xml</allowedExtensions>
+                            <maxFileSize>1048576</maxFileSize>
+                            <uploaderConfig>
+                                <param xsi:type="url" name="url" path="visus_sso/provider/importMetadata"/>
+                            </uploaderConfig>
+                        </settings>
+                    </fileUploader>
+                </formElements>
+            </field>
+        </fieldset>
+    </modal>
+</form>

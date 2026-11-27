@@ -1,0 +1,262 @@
+{
+    "visus_admin_sso_provider": {
+        "column": {
+            "provider_id": true,
+            "code": true,
+            "name": true,
+            "protocol": true,
+            "is_active": true,
+            "issuer": true,
+            "metadata_url": true,
+            "client_id": true,
+            "client_secret": true,
+            "settings": true,
+            "sort_order": true,
+            "created_at": true,
+            "updated_at": true,
+            "idp_entity_id": true,
+            "idp_sso_url": true,
+            "idp_x509_cert": true,
+            "name_id_format": true,
+            "auto_provision": true,
+            "default_role_id": true,
+            "expires_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "VISUS_ADMIN_SSO_PROVIDER_CODE": true,
+            "FK_6A9662F16008E42B13253EC335219857": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_PROVIDER_DEFAULT_ROLE_ID": true,
+            "VISUS_ADMIN_SSO_PROVIDER_EXPIRES_AT": true
+        }
+    },
+    "visus_admin_sso_identity": {
+        "column": {
+            "identity_id": true,
+            "provider_id": true,
+            "admin_user_id": true,
+            "subject": true,
+            "email": true,
+            "attributes": true,
+            "last_login_at": true,
+            "created_at": true,
+            "updated_at": true,
+            "name_id": true,
+            "name_id_hash": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_IDENTITY_ADMIN_USER_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "VISUS_ADMIN_SSO_IDENTITY_PROVIDER_ID_SUBJECT": true,
+            "VISUS_ADMIN_SSO_IDENTITY_PROVIDER_ID_ADMIN_USER_ID": true,
+            "FK_18E54DCDA2F0109730A16ACBBD7AD498": true,
+            "VISUS_ADMIN_SSO_IDENTITY_ADMIN_USER_ID_ADMIN_USER_USER_ID": true,
+            "VISUS_ADMIN_SSO_IDENTITY_PROVIDER_ID_NAME_ID_HASH": true
+        }
+    },
+    "visus_admin_sso_login_log": {
+        "column": {
+            "log_id": true,
+            "provider_id": true,
+            "admin_user_id": true,
+            "subject": true,
+            "email": true,
+            "status": true,
+            "failure_reason": true,
+            "ip_address": true,
+            "user_agent": true,
+            "created_at": true,
+            "name_id": true,
+            "is_test": true,
+            "is_reauth": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_LOGIN_LOG_PROVIDER_ID": true,
+            "VISUS_ADMIN_SSO_LOGIN_LOG_ADMIN_USER_ID": true,
+            "VISUS_ADMIN_SSO_LOGIN_LOG_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_D5D3904FB376D1F9E865028E29E6845F": true,
+            "VISUS_ADMIN_SSO_LOGIN_LOG_ADMIN_USER_ID_ADMIN_USER_USER_ID": true
+        }
+    },
+    "visus_admin_sso_request": {
+        "column": {
+            "request_id": true,
+            "provider_id": true,
+            "relay_state": true,
+            "created_at": true,
+            "expires_at": true,
+            "test_admin_user_id": true,
+            "reauth_admin_user_id": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_REQUEST_PROVIDER_ID": true,
+            "VISUS_ADMIN_SSO_REQUEST_EXPIRES_AT": true,
+            "VISUS_ADMIN_SSO_REQUEST_TEST_ADMIN_USER_ID": true,
+            "VISUS_ADMIN_SSO_REQUEST_REAUTH_ADMIN_USER_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_6FBBD29275894CB1CCAD4BA5C16F2CFC": true,
+            "VISUS_ADMIN_SSO_REQUEST_TEST_ADMIN_USER_ID_ADMIN_USER_USER_ID": true,
+            "VISUS_ADMIN_SSO_REQUEST_REAUTH_ADMIN_USER_ID_ADMIN_USER_USER_ID": true
+        }
+    },
+    "visus_admin_sso_assertion": {
+        "column": {
+            "provider_id": true,
+            "assertion_id_hash": true,
+            "created_at": true,
+            "expires_at": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_ASSERTION_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_26792D2042AA34229D465BAD183CDDC1": true
+        }
+    },
+    "visus_admin_sso_sp_key": {
+        "column": {
+            "key_id": true,
+            "x509_cert": true,
+            "private_key": true,
+            "is_active": true,
+            "expires_at": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_SP_KEY_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "visus_admin_sso_provider_log": {
+        "column": {
+            "log_id": true,
+            "provider_id": true,
+            "provider_code": true,
+            "action": true,
+            "field": true,
+            "old_value": true,
+            "new_value": true,
+            "admin_user_id": true,
+            "admin_email": true,
+            "ip_address": true,
+            "db_user": true,
+            "created_at": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_PROVIDER_LOG_PROVIDER_ID": true,
+            "VISUS_ADMIN_SSO_PROVIDER_LOG_ADMIN_USER_ID": true,
+            "VISUS_ADMIN_SSO_PROVIDER_LOG_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_E485D1ED8A4F9D164E3709532C1037DD": true,
+            "VISUS_ADMIN_SSO_PROVIDER_LOG_ADMIN_USER_ID_ADMIN_USER_USER_ID": true
+        }
+    },
+    "visus_admin_sso_domain": {
+        "column": {
+            "domain_id": true,
+            "provider_id": true,
+            "domain": true,
+            "verification_key": true,
+            "is_verified": true,
+            "verified_at": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_DOMAIN_PROVIDER_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "VISUS_ADMIN_SSO_DOMAIN_DOMAIN": true,
+            "FK_6874231979FC871CACA60E338820216C": true
+        }
+    },
+    "visus_admin_sso_domain_log": {
+        "column": {
+            "log_id": true,
+            "domain_id": true,
+            "domain": true,
+            "action": true,
+            "field": true,
+            "old_value": true,
+            "new_value": true,
+            "admin_user_id": true,
+            "admin_email": true,
+            "ip_address": true,
+            "db_user": true,
+            "created_at": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_DOMAIN_LOG_DOMAIN_ID": true,
+            "VISUS_ADMIN_SSO_DOMAIN_LOG_ADMIN_USER_ID": true,
+            "VISUS_ADMIN_SSO_DOMAIN_LOG_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_9A2EA69E4FACBB686B80EA4F4938211A": true,
+            "VISUS_ADMIN_SSO_DOMAIN_LOG_ADMIN_USER_ID_ADMIN_USER_USER_ID": true
+        }
+    },
+    "visus_admin_sso_sp_key_log": {
+        "column": {
+            "log_id": true,
+            "key_id": true,
+            "key_number": true,
+            "action": true,
+            "field": true,
+            "old_value": true,
+            "new_value": true,
+            "admin_user_id": true,
+            "admin_email": true,
+            "ip_address": true,
+            "db_user": true,
+            "created_at": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_SP_KEY_LOG_KEY_ID": true,
+            "VISUS_ADMIN_SSO_SP_KEY_LOG_ADMIN_USER_ID": true,
+            "VISUS_ADMIN_SSO_SP_KEY_LOG_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "VISUS_ADMIN_SSO_SP_KEY_LOG_KEY_ID_VISUS_ADMIN_SSO_SP_KEY_KEY_ID": true,
+            "VISUS_ADMIN_SSO_SP_KEY_LOG_ADMIN_USER_ID_ADMIN_USER_USER_ID": true
+        }
+    },
+    "visus_admin_sso_api_token": {
+        "column": {
+            "token_id": true,
+            "admin_user_id": true,
+            "provider_id": true,
+            "issued_at": true,
+            "expires_at": true,
+            "ip_address": true,
+            "created_at": true
+        },
+        "index": {
+            "VISUS_ADMIN_SSO_API_TOKEN_ADMIN_USER_ID_ISSUED_AT": true,
+            "VISUS_ADMIN_SSO_API_TOKEN_EXPIRES_AT": true,
+            "VISUS_ADMIN_SSO_API_TOKEN_PROVIDER_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "VISUS_ADMIN_SSO_API_TOKEN_ADMIN_USER_ID_ADMIN_USER_USER_ID": true,
+            "FK_786FE3761C0C82636654C5116107EAC2": true
+        }
+    }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Visus_AdminSsoLogin::css/api-token.css"/>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="Visus\AdminSsoLogin\Block\Adminhtml\IdentityCheck" name="visus_sso.identity_check"/>
+            <block class="Visus\AdminSsoLogin\Block\Adminhtml\ApiToken\Manage" name="visus_sso.api_token.manage"/>
+        </referenceContainer>
+    </body>
+</page>

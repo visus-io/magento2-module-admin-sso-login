@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability
+    url: https://github.com/visus-io/magento2-module-admin-sso-login/security/policy
+    about: Read the security policy to report a vulnerability in private. Do not open a public issue.
+  - name: Ask a Question
+    url: https://github.com/visus-io/magento2-module-admin-sso-login/discussions/new?category=q-a
+    about: Ask a question or get help with the module in Discussions.
+  - name: Documentation
+    url: https://m2-admin-sso-login.projects.visus.io/
+    about: Read the installation, configuration and identity provider instructions.
+  - name: Troubleshooting
+    url: https://m2-admin-sso-login.projects.visus.io/operations/troubleshooting/
+    about: Find solutions to frequent problems.

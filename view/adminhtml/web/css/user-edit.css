@@ -1,0 +1,4 @@
+/* Without this rule, a click on a row of the role grid selects a disabled radio. */
+.visus-sso-locked-role .data-grid tbody tr {
+    pointer-events: none;
+}

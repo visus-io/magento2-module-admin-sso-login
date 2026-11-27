@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Visus_AdminSsoLogin::sso"
+             title="Visus Single Sign-On"
+             translate="title"
+             module="Visus_AdminSsoLogin"
+             parent="Magento_User::system_acl"
+             sortOrder="50"
+             resource="Visus_AdminSsoLogin::sso"
+             action="visus_sso/index/index"/>
+    </menu>
+</config>

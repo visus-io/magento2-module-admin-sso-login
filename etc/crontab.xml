@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="visus_admin_sso_clean_login_log" instance="Visus\AdminSsoLogin\Cron\CleanLoginLog" method="execute">
+            <schedule>17 2 * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_clean_provider_log" instance="Visus\AdminSsoLogin\Cron\CleanProviderLog" method="execute">
+            <schedule>27 2 * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_clean_expired_requests" instance="Visus\AdminSsoLogin\Cron\CleanExpiredAuthnRequests" method="execute">
+            <schedule>7 * * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_clean_expired_assertions" instance="Visus\AdminSsoLogin\Cron\CleanExpiredAssertions" method="execute">
+            <schedule>37 * * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_clean_expired_api_tokens" instance="Visus\AdminSsoLogin\Cron\CleanExpiredApiTokens" method="execute">
+            <schedule>47 * * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_repair_provider_audit_triggers" instance="Visus\AdminSsoLogin\Cron\RepairProviderAuditTriggers" method="execute">
+            <schedule>*/5 * * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_clean_domain_log" instance="Visus\AdminSsoLogin\Cron\CleanDomainLog" method="execute">
+            <schedule>47 2 * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_repair_domain_audit_triggers" instance="Visus\AdminSsoLogin\Cron\RepairDomainAuditTriggers" method="execute">
+            <schedule>*/5 * * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_verify_domains" instance="Visus\AdminSsoLogin\Cron\VerifyDomains" method="execute">
+            <schedule>*/15 * * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_clean_sp_key_log" instance="Visus\AdminSsoLogin\Cron\CleanSpKeyLog" method="execute">
+            <schedule>57 2 * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_repair_sp_key_audit_triggers" instance="Visus\AdminSsoLogin\Cron\RepairSpKeyAuditTriggers" method="execute">
+            <schedule>*/5 * * * *</schedule>
+        </job>
+        <job name="visus_admin_sso_notify_sp_key_expiry" instance="Visus\AdminSsoLogin\Cron\NotifySpKeyExpiry" method="execute">
+            <schedule>7 3 * * *</schedule>
+        </job>
+    </group>
+</config>

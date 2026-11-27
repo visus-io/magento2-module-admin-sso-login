@@ -1,0 +1,27 @@
+<?php
+/**
+ * Navigation of the single sign-on pages as a bar above the content, for the full-width log grids.
+ *
+ * @var \Visus\AdminSsoLogin\Block\Adminhtml\Navigation $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$groups = $block->getNavGroups();
+?>
+<?php if ($groups): ?>
+    <nav class="visus-sso-nav visus-sso-nav-bar">
+        <?php foreach ($groups as $group): ?>
+            <div class="visus-sso-nav-bar-group">
+                <strong class="visus-sso-nav-bar-title"><?= $escaper->escapeHtml($group['label']) ?></strong>
+                <ul class="visus-sso-nav-bar-items">
+                    <?php foreach ($group['items'] as $item): ?>
+                        <li class="visus-sso-nav-bar-item<?= $item['active'] ? ' _active' : '' ?>">
+                            <a href="<?= $escaper->escapeUrl($item['url']) ?>">
+                                <?= $escaper->escapeHtml($item['label']) ?>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endforeach; ?>
+    </nav>
+<?php endif; ?>

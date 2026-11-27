@@ -1,0 +1,229 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Single sign-on -->
+    <type name="Magento\TwoFactorAuth\Api\TfaSessionInterface">
+        <plugin name="visus_admin_sso_grant_sso_session" type="Visus\AdminSsoLogin\Plugin\TwoFactorAuth\GrantSsoSession"/>
+    </type>
+    <type name="Magento\User\Model\Spi\NotificatorInterface">
+        <plugin name="visus_admin_sso_send_sso_notice" type="Visus\AdminSsoLogin\Plugin\User\SendSsoNotice"/>
+    </type>
+
+    <!-- My Account -->
+    <type name="Magento\Backend\Block\System\Account\Edit\Form">
+        <plugin name="visus_admin_sso_lock_managed_fields" type="Visus\AdminSsoLogin\Plugin\Backend\Account\LockManagedFields"/>
+    </type>
+    <type name="Magento\Backend\Controller\Adminhtml\System\Account\Save">
+        <plugin name="visus_admin_sso_keep_managed_fields" type="Visus\AdminSsoLogin\Plugin\Backend\Account\KeepManagedFields"/>
+    </type>
+
+    <!-- User edit form -->
+    <type name="Magento\User\Block\User\Edit\Tab\Main">
+        <plugin name="visus_admin_sso_lock_managed_fields" type="Visus\AdminSsoLogin\Plugin\User\Edit\LockManagedFields"/>
+    </type>
+    <type name="Magento\User\Block\User\Edit\Tab\Roles">
+        <plugin name="visus_admin_sso_lock_synced_role" type="Visus\AdminSsoLogin\Plugin\User\Edit\LockSyncedRole"/>
+    </type>
+    <type name="Magento\User\Controller\Adminhtml\User\Save">
+        <plugin name="visus_admin_sso_keep_managed_fields" type="Visus\AdminSsoLogin\Plugin\User\Edit\KeepManagedFields"/>
+    </type>
+
+    <!-- Identity check: re-authentication at the identity provider -->
+    <type name="Magento\Backend\Block\System\Account\Edit\Form">
+        <plugin name="visus_admin_sso_identity_verification_button" type="Visus\AdminSsoLogin\Plugin\Backend\IdentityVerificationButton"/>
+    </type>
+    <type name="Magento\User\Block\User\Edit\Tab\Main">
+        <plugin name="visus_admin_sso_identity_verification_button" type="Visus\AdminSsoLogin\Plugin\Backend\IdentityVerificationButton"/>
+    </type>
+    <type name="Magento\User\Block\Role\Tab\Info">
+        <plugin name="visus_admin_sso_identity_verification_button" type="Visus\AdminSsoLogin\Plugin\Backend\IdentityVerificationButton"/>
+    </type>
+    <type name="Magento\Integration\Block\Adminhtml\Integration\Edit\Tab\Info">
+        <plugin name="visus_admin_sso_identity_verification_button" type="Visus\AdminSsoLogin\Plugin\Backend\IdentityVerificationButton"/>
+    </type>
+    <type name="Magento\User\Model\User">
+        <!-- This plugin runs before the plugins of other modules that require a password string, such as
+             AdminAdobeIms. -->
+        <plugin name="visus_admin_sso_require_reauth" type="Visus\AdminSsoLogin\Plugin\User\RequireReauth" sortOrder="-10"/>
+    </type>
+    <type name="Visus\AdminSsoLogin\Plugin\User\RequireReauth">
+        <arguments>
+            <argument name="authSession" xsi:type="object">Magento\Backend\Model\Auth\Session\Proxy</argument>
+            <argument name="reauth" xsi:type="object">Visus\AdminSsoLogin\Service\Sso\Reauth\Proxy</argument>
+        </arguments>
+    </type>
+
+    <!-- Identity providers -->
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Provider\AddButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\ActionButton">
+        <arguments>
+            <argument name="label" xsi:type="string">Add New Provider</argument>
+            <argument name="route" xsi:type="string">visus_sso/provider/new</argument>
+            <argument name="aclResource" xsi:type="string">Visus_AdminSsoLogin::provider_save</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Provider\UnlockedDeleteButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\DeleteButton">
+        <arguments>
+            <argument name="idParam" xsi:type="string">provider_id</argument>
+            <argument name="aclResource" xsi:type="string">Visus_AdminSsoLogin::provider_delete</argument>
+            <argument name="confirmMessage" xsi:type="string">Delete this identity provider? The admin users lose the SSO identities that they linked to it.</argument>
+            <argument name="isIdentityChecked" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Provider\UnlockedImportMetadataButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\ModalButton">
+        <arguments>
+            <argument name="label" xsi:type="string">Import Metadata</argument>
+            <argument name="modalName" xsi:type="string">visus_admin_sso_provider_form.visus_admin_sso_provider_form.import_metadata_modal</argument>
+            <argument name="aclResource" xsi:type="string">Visus_AdminSsoLogin::provider_save</argument>
+        </arguments>
+    </virtualType>
+    <!-- The admin may only view the provider that controls their own SSO login. -->
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Provider\DeleteButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\LockAwareButton">
+        <arguments>
+            <argument name="button" xsi:type="object">Visus\AdminSsoLogin\Block\Adminhtml\Provider\UnlockedDeleteButton</argument>
+            <argument name="idParam" xsi:type="string">provider_id</argument>
+            <argument name="lockType" xsi:type="string">provider</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Provider\ImportMetadataButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\LockAwareButton">
+        <arguments>
+            <argument name="button" xsi:type="object">Visus\AdminSsoLogin\Block\Adminhtml\Provider\UnlockedImportMetadataButton</argument>
+            <argument name="idParam" xsi:type="string">provider_id</argument>
+            <argument name="lockType" xsi:type="string">provider</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Provider\SaveAndContinueButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\LockAwareButton">
+        <arguments>
+            <argument name="button" xsi:type="object">Visus\AdminSsoLogin\Block\Adminhtml\Edit\SaveAndContinueButton</argument>
+            <argument name="idParam" xsi:type="string">provider_id</argument>
+            <argument name="lockType" xsi:type="string">provider</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Provider\SaveButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\LockAwareButton">
+        <arguments>
+            <argument name="button" xsi:type="object">Visus\AdminSsoLogin\Block\Adminhtml\Edit\SaveButton</argument>
+            <argument name="idParam" xsi:type="string">provider_id</argument>
+            <argument name="lockType" xsi:type="string">provider</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Ui\Component\Listing\Column\ProviderActions" type="Visus\AdminSsoLogin\Ui\Component\Listing\Column\RowActions">
+        <arguments>
+            <argument name="idField" xsi:type="string">provider_id</argument>
+            <argument name="routePrefix" xsi:type="string">visus_sso/provider</argument>
+            <argument name="editResource" xsi:type="string">Visus_AdminSsoLogin::provider_save</argument>
+            <argument name="deleteResource" xsi:type="string">Visus_AdminSsoLogin::provider_delete</argument>
+            <argument name="labelField" xsi:type="string">name</argument>
+            <argument name="lockType" xsi:type="string">provider</argument>
+            <argument name="isIdentityChecked" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Domains -->
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Domain\AddButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\ActionButton">
+        <arguments>
+            <argument name="label" xsi:type="string">Add New Domain</argument>
+            <argument name="route" xsi:type="string">visus_sso/domain/new</argument>
+            <argument name="aclResource" xsi:type="string">Visus_AdminSsoLogin::domain_save</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Domain\UnlockedDeleteButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\DeleteButton">
+        <arguments>
+            <argument name="idParam" xsi:type="string">domain_id</argument>
+            <argument name="aclResource" xsi:type="string">Visus_AdminSsoLogin::domain_delete</argument>
+            <argument name="confirmMessage" xsi:type="string">Delete this domain? Its users will no longer have to log in through SSO.</argument>
+            <argument name="isIdentityChecked" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
+    <!-- The admin may only view the domain that controls their own SSO login. -->
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Domain\DeleteButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\LockAwareButton">
+        <arguments>
+            <argument name="button" xsi:type="object">Visus\AdminSsoLogin\Block\Adminhtml\Domain\UnlockedDeleteButton</argument>
+            <argument name="idParam" xsi:type="string">domain_id</argument>
+            <argument name="lockType" xsi:type="string">domain</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Domain\VerifyButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\LockAwareButton">
+        <arguments>
+            <argument name="button" xsi:type="object">Visus\AdminSsoLogin\Block\Adminhtml\Domain\UnlockedVerifyButton</argument>
+            <argument name="idParam" xsi:type="string">domain_id</argument>
+            <argument name="lockType" xsi:type="string">domain</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Domain\SaveAndContinueButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\LockAwareButton">
+        <arguments>
+            <argument name="button" xsi:type="object">Visus\AdminSsoLogin\Block\Adminhtml\Edit\SaveAndContinueButton</argument>
+            <argument name="idParam" xsi:type="string">domain_id</argument>
+            <argument name="lockType" xsi:type="string">domain</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\Domain\SaveButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\LockAwareButton">
+        <arguments>
+            <argument name="button" xsi:type="object">Visus\AdminSsoLogin\Block\Adminhtml\Edit\SaveButton</argument>
+            <argument name="idParam" xsi:type="string">domain_id</argument>
+            <argument name="lockType" xsi:type="string">domain</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Ui\Component\Listing\Column\DomainActions" type="Visus\AdminSsoLogin\Ui\Component\Listing\Column\RowActions">
+        <arguments>
+            <argument name="idField" xsi:type="string">domain_id</argument>
+            <argument name="routePrefix" xsi:type="string">visus_sso/domain</argument>
+            <argument name="editResource" xsi:type="string">Visus_AdminSsoLogin::domain_save</argument>
+            <argument name="deleteResource" xsi:type="string">Visus_AdminSsoLogin::domain_delete</argument>
+            <argument name="labelField" xsi:type="string">domain</argument>
+            <argument name="lockType" xsi:type="string">domain</argument>
+            <argument name="isIdentityChecked" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Service provider keys -->
+    <type name="Magento\Framework\Notification\MessageList">
+        <arguments>
+            <argument name="messages" xsi:type="array">
+                <item name="visus_admin_sso_sp_key_expiry" xsi:type="string">Visus\AdminSsoLogin\Model\System\Message\SpKeyExpiry</item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\SpKey\AddButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\ActionButton">
+        <arguments>
+            <argument name="label" xsi:type="string">Add Existing Key</argument>
+            <argument name="route" xsi:type="string">visus_sso/spkey/new</argument>
+            <argument name="aclResource" xsi:type="string">Visus_AdminSsoLogin::sp_key_save</argument>
+            <argument name="class" xsi:type="string">secondary</argument>
+            <argument name="sortOrder" xsi:type="number">10</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\SpKey\GenerateButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\ActionButton">
+        <arguments>
+            <argument name="label" xsi:type="string">Generate Key</argument>
+            <argument name="route" xsi:type="string">visus_sso/spkey/generate</argument>
+            <argument name="aclResource" xsi:type="string">Visus_AdminSsoLogin::sp_key_save</argument>
+            <argument name="confirmMessage" xsi:type="string">Generate a new RSA key and a self-signed certificate? The new key is active immediately.</argument>
+            <argument name="sortOrder" xsi:type="number">20</argument>
+            <argument name="isIdentityChecked" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Block\Adminhtml\SpKey\DeleteButton" type="Visus\AdminSsoLogin\Block\Adminhtml\Edit\DeleteButton">
+        <arguments>
+            <argument name="idParam" xsi:type="string">key_id</argument>
+            <argument name="aclResource" xsi:type="string">Visus_AdminSsoLogin::sp_key_delete</argument>
+            <argument name="confirmMessage" xsi:type="string">Delete this key? You cannot undo this.</argument>
+            <argument name="isIdentityChecked" xsi:type="boolean">true</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Visus\AdminSsoLogin\Ui\Component\Listing\Column\SpKeyActions" type="Visus\AdminSsoLogin\Ui\Component\Listing\Column\RowActions">
+        <arguments>
+            <argument name="idField" xsi:type="string">key_id</argument>
+            <argument name="routePrefix" xsi:type="string">visus_sso/spkey</argument>
+            <argument name="editResource" xsi:type="string">Visus_AdminSsoLogin::sp_key_save</argument>
+            <argument name="deleteResource" xsi:type="string">Visus_AdminSsoLogin::sp_key_delete</argument>
+            <argument name="labelField" xsi:type="string">key_id</argument>
+            <argument name="isIdentityChecked" xsi:type="boolean">true</argument>
+            <argument name="links" xsi:type="array">
+                <item name="download_certificate" xsi:type="array">
+                    <item name="action" xsi:type="string">downloadCertificate</item>
+                    <item name="label" xsi:type="string" translate="true">Download Certificate</item>
+                    <item name="resource" xsi:type="string">Visus_AdminSsoLogin::sp_key</item>
+                </item>
+            </argument>
+        </arguments>
+    </virtualType>
+</config>

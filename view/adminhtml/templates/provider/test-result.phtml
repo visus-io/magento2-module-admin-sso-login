@@ -1,0 +1,14 @@
+<?php
+/**
+ * Result page of a test of an identity provider.
+ *
+ * @var \Visus\AdminSsoLogin\Block\Adminhtml\Provider\TestResult $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<div id="visus-sso-test-result" class="visus-sso-test-result">
+    <p class="visus-sso-test-result-sending">
+        <?= $escaper->escapeHtml(__('The page sends the result to the provider form…')) ?>
+    </p>
+</div>
+<script type="text/x-magento-init"><?= /* @noEscape */ $block->getInitJson() ?></script>

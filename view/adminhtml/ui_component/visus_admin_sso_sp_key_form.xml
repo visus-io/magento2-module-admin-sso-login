@@ -1,0 +1,177 @@
+<?xml version="1.0"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">visus_admin_sso_sp_key_form.visus_admin_sso_sp_key_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Service Provider Key</item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="back" class="Visus\AdminSsoLogin\Block\Adminhtml\Edit\BackButton"/>
+            <button name="delete" class="Visus\AdminSsoLogin\Block\Adminhtml\SpKey\DeleteButton"/>
+            <button name="download_certificate" class="Visus\AdminSsoLogin\Block\Adminhtml\SpKey\DownloadCertificateButton"/>
+            <button name="save_and_continue" class="Visus\AdminSsoLogin\Block\Adminhtml\Edit\SaveAndContinueButton"/>
+            <button name="save" class="Visus\AdminSsoLogin\Block\Adminhtml\Edit\SaveButton"/>
+        </buttons>
+        <namespace>visus_admin_sso_sp_key_form</namespace>
+        <dataScope>data</dataScope>
+        <deps>
+            <dep>visus_admin_sso_sp_key_form.visus_admin_sso_sp_key_form_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="visus_admin_sso_sp_key_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+            </item>
+        </argument>
+        <settings>
+            <submitUrl path="visus_sso/spkey/save"/>
+        </settings>
+        <aclResource>Visus_AdminSsoLogin::sp_key_save</aclResource>
+        <dataProvider class="Visus\AdminSsoLogin\Ui\DataProvider\SpKey\FormDataProvider" name="visus_admin_sso_sp_key_form_data_source">
+            <settings>
+                <requestFieldName>key_id</requestFieldName>
+                <primaryFieldName>key_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <fieldset name="general" sortOrder="10">
+        <settings>
+            <label translate="true">General</label>
+        </settings>
+        <field name="key_id" formElement="input" sortOrder="0">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">sp_key</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <dataScope>key_id</dataScope>
+                <visible>false</visible>
+            </settings>
+        </field>
+        <field name="certificate_summary" formElement="input" sortOrder="10">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">sp_key</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Certificate</label>
+                <dataScope>certificate_summary</dataScope>
+                <elementTmpl>ui/form/element/text</elementTmpl>
+            </settings>
+        </field>
+        <field name="expires_at" formElement="input" sortOrder="15">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">sp_key</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Expires</label>
+                <dataScope>expires_at_label</dataScope>
+                <elementTmpl>ui/form/element/text</elementTmpl>
+            </settings>
+        </field>
+        <field name="x509_cert" formElement="textarea" sortOrder="20">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">sp_key</item>
+                    <item name="component" xsi:type="string">Visus_AdminSsoLogin/js/form/element/copyable-textarea</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Certificate (PEM)</label>
+                <dataScope>x509_cert</dataScope>
+                <notice translate="true">Give this certificate to the identity providers. They use it to check signed requests and to encrypt assertions. For IdPs that take a .cer file, use "Download Certificate".</notice>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>12</rows>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+        <field name="private_key" formElement="textarea" sortOrder="30">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">sp_key</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Private Key (PEM)</label>
+                <dataScope>private_key</dataScope>
+                <notice translate="true">The private key must not have a passphrase. Magento encrypts the key before it stores it, and never shows it again.</notice>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>12</rows>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+        <field name="is_active" formElement="checkbox" sortOrder="40">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">sp_key</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Active</label>
+                <dataScope>is_active</dataScope>
+                <notice translate="true">Active keys sign requests and decrypt assertions. Keep the old key active until each IdP uses the new certificate.</notice>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+    </fieldset>
+    <fieldset name="identity_verification" sortOrder="100">
+        <settings>
+            <label translate="true">Current User Identity Verification</label>
+        </settings>
+        <field name="current_password" formElement="input" sortOrder="10">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="elementTmpl" xsi:type="string">Visus_AdminSsoLogin/form/element/password</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Your Password</label>
+                <dataScope>current_password</dataScope>
+            </settings>
+        </field>
+        <container name="reauth_button" sortOrder="20" component="Visus_AdminSsoLogin/js/form/element/reauth-button"/>
+    </fieldset>
+</form>

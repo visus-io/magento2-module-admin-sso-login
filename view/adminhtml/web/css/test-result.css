@@ -1,0 +1,46 @@
+.visus-sso-test h3 {
+    margin: 2rem 0 1rem;
+}
+
+.visus-sso-test .data-table th {
+    width: 30%;
+    font-weight: 600;
+}
+
+.visus-sso-test .data-table td,
+.visus-sso-test .data-table th {
+    word-break: break-word;
+}
+
+.visus-sso-test-unverified {
+    margin: 1rem 0;
+    color: #e22626;
+}
+
+.visus-sso-test-xml {
+    margin-top: 2rem;
+}
+
+.visus-sso-test-xml summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.visus-sso-test-xml pre {
+    max-height: 40rem;
+    overflow: auto;
+    padding: 1rem;
+    background: #f8f8f8;
+    border: 1px solid #e3e3e3;
+    font-size: 1.2rem;
+    white-space: pre;
+}
+
+.visus-sso-test-note {
+    margin-top: 2rem;
+    color: #666;
+}
+
+.visus-sso-test-result {
+    padding: 2rem;
+}

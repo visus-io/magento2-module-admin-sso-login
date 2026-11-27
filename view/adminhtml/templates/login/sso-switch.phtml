@@ -1,0 +1,16 @@
+<?php
+/**
+ * Single sign-on switch of the admin login form.
+ *
+ * @var \Visus\AdminSsoLogin\Block\Adminhtml\Login\SsoSwitch $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<?php if ($block->hasLoginError()): ?>
+    <div class="messages">
+        <div class="message message-error error">
+            <div><?= $escaper->escapeHtml(__('Single sign-on failed. Contact your administrator.')) ?></div>
+        </div>
+    </div>
+<?php endif; ?>
+<script type="text/x-magento-init"><?= /* @noEscape */ $block->getInitJson() ?></script>

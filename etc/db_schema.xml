@@ -1,0 +1,315 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="visus_admin_sso_provider" resource="default" engine="innodb" comment="Admin SSO SAML Identity Provider">
+        <column xsi:type="smallint" name="provider_id" unsigned="true" nullable="false" identity="true" comment="Provider ID"/>
+        <column xsi:type="varchar" name="code" nullable="false" length="64" comment="Provider Code"/>
+        <column xsi:type="varchar" name="name" nullable="false" length="255" comment="Display Name"/>
+        <column xsi:type="boolean" name="is_active" nullable="false" default="false" comment="Is Active"/>
+        <column xsi:type="varchar" name="idp_entity_id" nullable="true" length="1024" comment="IdP Entity ID"/>
+        <column xsi:type="varchar" name="idp_sso_url" nullable="true" length="1024" comment="IdP Single Sign-On URL"/>
+        <column xsi:type="text" name="idp_x509_cert" nullable="true" comment="IdP Signing Certificates (PEM)"/>
+        <column xsi:type="varchar" name="name_id_format" nullable="true" length="255" comment="Requested NameID Format"/>
+        <column xsi:type="boolean" name="auto_provision" nullable="false" default="false" comment="Create Admin User On First Login"/>
+        <column xsi:type="int" name="default_role_id" unsigned="true" nullable="true" identity="false" comment="Role For Provisioned Users"/>
+        <column xsi:type="text" name="settings" nullable="true" comment="Mapping, Role And Signing Settings (JSON)"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="provider_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="VISUS_ADMIN_SSO_PROVIDER_CODE">
+            <column name="code"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_PROVIDER_DEFAULT_ROLE_ID_AUTH_ROLE_ROLE_ID"
+                    table="visus_admin_sso_provider" column="default_role_id"
+                    referenceTable="authorization_role" referenceColumn="role_id" onDelete="SET NULL"/>
+        <index referenceId="VISUS_ADMIN_SSO_PROVIDER_DEFAULT_ROLE_ID" indexType="btree">
+            <column name="default_role_id"/>
+        </index>
+    </table>
+
+    <table name="visus_admin_sso_provider_log" resource="default" engine="innodb" comment="Admin SSO Provider Change Log (Written By Triggers)">
+        <column xsi:type="bigint" name="log_id" unsigned="true" nullable="false" identity="true" comment="Log ID"/>
+        <column xsi:type="smallint" name="provider_id" unsigned="true" nullable="true" identity="false" comment="Provider ID"/>
+        <column xsi:type="varchar" name="provider_code" nullable="false" length="64" comment="Provider Code At The Time Of The Change"/>
+        <column xsi:type="varchar" name="action" nullable="false" length="8" comment="Action (insert, update, delete)"/>
+        <column xsi:type="varchar" name="field" nullable="false" length="64" comment="Changed Column"/>
+        <column xsi:type="text" name="old_value" nullable="true" comment="Value Before The Change"/>
+        <column xsi:type="text" name="new_value" nullable="true" comment="Value After The Change"/>
+        <column xsi:type="int" name="admin_user_id" unsigned="true" nullable="true" identity="false" comment="Admin User ID, When Changed Through The Admin"/>
+        <column xsi:type="varchar" name="admin_email" nullable="true" length="128" comment="Admin User Email At The Time Of The Change"/>
+        <column xsi:type="varchar" name="ip_address" nullable="true" length="45" comment="Remote IP Address"/>
+        <column xsi:type="varchar" name="db_user" nullable="false" length="288" comment="Database Account That Made The Change"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="log_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_PROVIDER_LOG_PROVIDER_ID_PROVIDER_PROVIDER_ID"
+                    table="visus_admin_sso_provider_log" column="provider_id"
+                    referenceTable="visus_admin_sso_provider" referenceColumn="provider_id" onDelete="SET NULL"/>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_PROVIDER_LOG_ADMIN_USER_ID_ADMIN_USER_USER_ID"
+                    table="visus_admin_sso_provider_log" column="admin_user_id"
+                    referenceTable="admin_user" referenceColumn="user_id" onDelete="SET NULL"/>
+        <index referenceId="VISUS_ADMIN_SSO_PROVIDER_LOG_PROVIDER_ID" indexType="btree">
+            <column name="provider_id"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_PROVIDER_LOG_ADMIN_USER_ID" indexType="btree">
+            <column name="admin_user_id"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_PROVIDER_LOG_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+    </table>
+
+    <table name="visus_admin_sso_sp_key" resource="default" engine="innodb" comment="Admin SSO Service Provider Keys">
+        <column xsi:type="smallint" name="key_id" unsigned="true" nullable="false" identity="true" comment="Key ID"/>
+        <column xsi:type="text" name="x509_cert" nullable="false" comment="SP Certificate (PEM)"/>
+        <column xsi:type="text" name="private_key" nullable="false" comment="SP Private Key (PEM, Encrypted)"/>
+        <column xsi:type="boolean" name="is_active" nullable="false" default="true" comment="Is Active (Decrypts, And Signs Until The Certificate Expires)"/>
+        <column xsi:type="datetime" name="expires_at" nullable="false" comment="Certificate Expiry (UTC)"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="key_id"/>
+        </constraint>
+        <index referenceId="VISUS_ADMIN_SSO_SP_KEY_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+    </table>
+
+    <table name="visus_admin_sso_sp_key_log" resource="default" engine="innodb" comment="Admin SSO Service Provider Key Change Log (Written By Triggers)">
+        <column xsi:type="bigint" name="log_id" unsigned="true" nullable="false" identity="true" comment="Log ID"/>
+        <column xsi:type="smallint" name="key_id" unsigned="true" nullable="true" identity="false" comment="Key ID"/>
+        <column xsi:type="smallint" name="key_number" unsigned="true" nullable="false" identity="false" comment="Key ID At The Time Of The Change, Kept After A Delete"/>
+        <column xsi:type="varchar" name="action" nullable="false" length="8" comment="Action (insert, update, delete)"/>
+        <column xsi:type="varchar" name="field" nullable="false" length="64" comment="Changed Column"/>
+        <column xsi:type="text" name="old_value" nullable="true" comment="Value Before The Change (SHA-256 For The Private Key)"/>
+        <column xsi:type="text" name="new_value" nullable="true" comment="Value After The Change (SHA-256 For The Private Key)"/>
+        <column xsi:type="int" name="admin_user_id" unsigned="true" nullable="true" identity="false" comment="Admin User ID, When Changed Through The Admin"/>
+        <column xsi:type="varchar" name="admin_email" nullable="true" length="128" comment="Admin User Email At The Time Of The Change"/>
+        <column xsi:type="varchar" name="ip_address" nullable="true" length="45" comment="Remote IP Address"/>
+        <column xsi:type="varchar" name="db_user" nullable="false" length="288" comment="Database Account That Made The Change"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="log_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_SP_KEY_LOG_KEY_ID_SP_KEY_KEY_ID"
+                    table="visus_admin_sso_sp_key_log" column="key_id"
+                    referenceTable="visus_admin_sso_sp_key" referenceColumn="key_id" onDelete="SET NULL"/>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_SP_KEY_LOG_ADMIN_USER_ID_ADMIN_USER_USER_ID"
+                    table="visus_admin_sso_sp_key_log" column="admin_user_id"
+                    referenceTable="admin_user" referenceColumn="user_id" onDelete="SET NULL"/>
+        <index referenceId="VISUS_ADMIN_SSO_SP_KEY_LOG_KEY_ID" indexType="btree">
+            <column name="key_id"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_SP_KEY_LOG_ADMIN_USER_ID" indexType="btree">
+            <column name="admin_user_id"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_SP_KEY_LOG_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+    </table>
+
+    <table name="visus_admin_sso_identity" resource="default" engine="innodb" comment="Admin SSO Linked Identity">
+        <column xsi:type="int" name="identity_id" unsigned="true" nullable="false" identity="true" comment="Identity ID"/>
+        <column xsi:type="smallint" name="provider_id" unsigned="true" nullable="false" identity="false" comment="Provider ID"/>
+        <column xsi:type="int" name="admin_user_id" unsigned="true" nullable="false" identity="false" comment="Admin User ID"/>
+        <column xsi:type="text" name="name_id" nullable="false" comment="SAML NameID"/>
+        <column xsi:type="varchar" name="name_id_hash" nullable="false" length="64" comment="SHA-256 Of NameID (hex)"/>
+        <column xsi:type="varchar" name="email" nullable="true" length="255" comment="Email Reported By IdP"/>
+        <column xsi:type="text" name="attributes" nullable="true" comment="Custom Attributes Of The Last Login (JSON)"/>
+        <column xsi:type="timestamp" name="last_login_at" on_update="false" nullable="true" comment="Last SSO Login At"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="identity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="VISUS_ADMIN_SSO_IDENTITY_PROVIDER_ID_NAME_ID_HASH">
+            <column name="provider_id"/>
+            <column name="name_id_hash"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="VISUS_ADMIN_SSO_IDENTITY_PROVIDER_ID_ADMIN_USER_ID">
+            <column name="provider_id"/>
+            <column name="admin_user_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_IDENTITY_PROVIDER_ID_PROVIDER_PROVIDER_ID"
+                    table="visus_admin_sso_identity" column="provider_id"
+                    referenceTable="visus_admin_sso_provider" referenceColumn="provider_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_IDENTITY_ADMIN_USER_ID_ADMIN_USER_USER_ID"
+                    table="visus_admin_sso_identity" column="admin_user_id"
+                    referenceTable="admin_user" referenceColumn="user_id" onDelete="CASCADE"/>
+        <index referenceId="VISUS_ADMIN_SSO_IDENTITY_ADMIN_USER_ID" indexType="btree">
+            <column name="admin_user_id"/>
+        </index>
+    </table>
+
+    <table name="visus_admin_sso_domain" resource="default" engine="innodb" comment="Admin SSO Forced Login Domain">
+        <column xsi:type="smallint" name="domain_id" unsigned="true" nullable="false" identity="true" comment="Domain ID"/>
+        <column xsi:type="smallint" name="provider_id" unsigned="true" nullable="false" identity="false" comment="Provider ID"/>
+        <column xsi:type="varchar" name="domain" nullable="false" length="255" comment="Email Domain (Lowercase)"/>
+        <column xsi:type="varchar" name="verification_key" nullable="true" length="255" comment="Encrypted Value Of The Ownership TXT Record"/>
+        <column xsi:type="boolean" name="is_verified" nullable="false" default="false" comment="The TXT Record Proves Ownership Of The Domain"/>
+        <column xsi:type="timestamp" name="verified_at" on_update="false" nullable="true" comment="Verified At"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="domain_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="VISUS_ADMIN_SSO_DOMAIN_DOMAIN">
+            <column name="domain"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_DOMAIN_PROVIDER_ID_PROVIDER_PROVIDER_ID"
+                    table="visus_admin_sso_domain" column="provider_id"
+                    referenceTable="visus_admin_sso_provider" referenceColumn="provider_id" onDelete="NO ACTION"/>
+        <index referenceId="VISUS_ADMIN_SSO_DOMAIN_PROVIDER_ID" indexType="btree">
+            <column name="provider_id"/>
+        </index>
+    </table>
+
+    <table name="visus_admin_sso_domain_log" resource="default" engine="innodb" comment="Admin SSO Domain Change Log (Written By Triggers)">
+        <column xsi:type="bigint" name="log_id" unsigned="true" nullable="false" identity="true" comment="Log ID"/>
+        <column xsi:type="smallint" name="domain_id" unsigned="true" nullable="true" identity="false" comment="Domain ID"/>
+        <column xsi:type="varchar" name="domain" nullable="false" length="255" comment="Domain At The Time Of The Change"/>
+        <column xsi:type="varchar" name="action" nullable="false" length="8" comment="Action (insert, update, delete)"/>
+        <column xsi:type="varchar" name="field" nullable="false" length="64" comment="Changed Column"/>
+        <column xsi:type="text" name="old_value" nullable="true" comment="Value Before The Change"/>
+        <column xsi:type="text" name="new_value" nullable="true" comment="Value After The Change"/>
+        <column xsi:type="int" name="admin_user_id" unsigned="true" nullable="true" identity="false" comment="Admin User ID, When Changed Through The Admin"/>
+        <column xsi:type="varchar" name="admin_email" nullable="true" length="128" comment="Admin User Email At The Time Of The Change"/>
+        <column xsi:type="varchar" name="ip_address" nullable="true" length="45" comment="Remote IP Address"/>
+        <column xsi:type="varchar" name="db_user" nullable="false" length="288" comment="Database Account That Made The Change"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="log_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_DOMAIN_LOG_DOMAIN_ID_DOMAIN_DOMAIN_ID"
+                    table="visus_admin_sso_domain_log" column="domain_id"
+                    referenceTable="visus_admin_sso_domain" referenceColumn="domain_id" onDelete="SET NULL"/>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_DOMAIN_LOG_ADMIN_USER_ID_ADMIN_USER_USER_ID"
+                    table="visus_admin_sso_domain_log" column="admin_user_id"
+                    referenceTable="admin_user" referenceColumn="user_id" onDelete="SET NULL"/>
+        <index referenceId="VISUS_ADMIN_SSO_DOMAIN_LOG_DOMAIN_ID" indexType="btree">
+            <column name="domain_id"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_DOMAIN_LOG_ADMIN_USER_ID" indexType="btree">
+            <column name="admin_user_id"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_DOMAIN_LOG_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+    </table>
+
+    <table name="visus_admin_sso_request" resource="default" engine="innodb" comment="Admin SSO Outstanding AuthnRequests">
+        <column xsi:type="varchar" name="request_id" nullable="false" length="64" comment="AuthnRequest ID"/>
+        <column xsi:type="smallint" name="provider_id" unsigned="true" nullable="false" identity="false" comment="Provider ID"/>
+        <column xsi:type="varchar" name="relay_state" nullable="true" length="1024" comment="Return URL After Login"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="datetime" name="expires_at" on_update="false" nullable="false" comment="Expires At (UTC)"/>
+        <column xsi:type="int" name="test_admin_user_id" unsigned="true" nullable="true" identity="false" comment="Admin User Who Tests The Provider"/>
+        <column xsi:type="int" name="reauth_admin_user_id" unsigned="true" nullable="true" identity="false" comment="Admin User Who Verifies Their Identity Again"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="request_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_REQUEST_PROVIDER_ID_PROVIDER_PROVIDER_ID"
+                    table="visus_admin_sso_request" column="provider_id"
+                    referenceTable="visus_admin_sso_provider" referenceColumn="provider_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_REQUEST_TEST_ADMIN_USER_ID_ADMIN_USER_USER_ID"
+                    table="visus_admin_sso_request" column="test_admin_user_id"
+                    referenceTable="admin_user" referenceColumn="user_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_REQUEST_REAUTH_ADMIN_USER_ID_ADMIN_USER_USER_ID"
+                    table="visus_admin_sso_request" column="reauth_admin_user_id"
+                    referenceTable="admin_user" referenceColumn="user_id" onDelete="CASCADE"/>
+        <index referenceId="VISUS_ADMIN_SSO_REQUEST_PROVIDER_ID" indexType="btree">
+            <column name="provider_id"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_REQUEST_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_REQUEST_TEST_ADMIN_USER_ID" indexType="btree">
+            <column name="test_admin_user_id"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_REQUEST_REAUTH_ADMIN_USER_ID" indexType="btree">
+            <column name="reauth_admin_user_id"/>
+        </index>
+    </table>
+
+    <table name="visus_admin_sso_assertion" resource="default" engine="innodb" comment="Admin SSO Consumed Assertions">
+        <column xsi:type="smallint" name="provider_id" unsigned="true" nullable="false" identity="false" comment="Provider ID"/>
+        <column xsi:type="varchar" name="assertion_id_hash" nullable="false" length="64" comment="SHA-256 Of Assertion ID (hex)"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="datetime" name="expires_at" on_update="false" nullable="false" comment="Expires At (UTC)"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="provider_id"/>
+            <column name="assertion_id_hash"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_ASSERTION_PROVIDER_ID_PROVIDER_PROVIDER_ID"
+                    table="visus_admin_sso_assertion" column="provider_id"
+                    referenceTable="visus_admin_sso_provider" referenceColumn="provider_id" onDelete="CASCADE"/>
+        <index referenceId="VISUS_ADMIN_SSO_ASSERTION_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+    </table>
+
+    <table name="visus_admin_sso_login_log" resource="default" engine="innodb" comment="Admin SSO Login Log">
+        <column xsi:type="bigint" name="log_id" unsigned="true" nullable="false" identity="true" comment="Log ID"/>
+        <column xsi:type="smallint" name="provider_id" unsigned="true" nullable="true" identity="false" comment="Provider ID"/>
+        <column xsi:type="int" name="admin_user_id" unsigned="true" nullable="true" identity="false" comment="Admin User ID"/>
+        <column xsi:type="varchar" name="name_id" nullable="true" length="1024" comment="SAML NameID"/>
+        <column xsi:type="varchar" name="email" nullable="true" length="255" comment="Email Reported By IdP"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="16" comment="Status (success, failure)"/>
+        <column xsi:type="varchar" name="failure_reason" nullable="true" length="255" comment="Failure Reason"/>
+        <column xsi:type="varchar" name="ip_address" nullable="true" length="45" comment="Remote IP Address"/>
+        <column xsi:type="varchar" name="user_agent" nullable="true" length="255" comment="User Agent"/>
+        <column xsi:type="smallint" name="is_test" unsigned="true" nullable="false" identity="false" default="0" comment="Is A Test Of The Provider"/>
+        <column xsi:type="smallint" name="is_reauth" unsigned="true" nullable="false" identity="false" default="0" comment="Is A Re-Authentication Of A Logged In User"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="log_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_LOGIN_LOG_PROVIDER_ID_PROVIDER_PROVIDER_ID"
+                    table="visus_admin_sso_login_log" column="provider_id"
+                    referenceTable="visus_admin_sso_provider" referenceColumn="provider_id" onDelete="SET NULL"/>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_LOGIN_LOG_ADMIN_USER_ID_ADMIN_USER_USER_ID"
+                    table="visus_admin_sso_login_log" column="admin_user_id"
+                    referenceTable="admin_user" referenceColumn="user_id" onDelete="SET NULL"/>
+        <index referenceId="VISUS_ADMIN_SSO_LOGIN_LOG_PROVIDER_ID" indexType="btree">
+            <column name="provider_id"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_LOGIN_LOG_ADMIN_USER_ID" indexType="btree">
+            <column name="admin_user_id"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_LOGIN_LOG_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+    </table>
+
+    <table name="visus_admin_sso_api_token" resource="default" engine="innodb" comment="Admin SSO API Tokens Issued After A Re-Authentication">
+        <column xsi:type="int" name="token_id" unsigned="true" nullable="false" identity="true" comment="Token ID"/>
+        <column xsi:type="int" name="admin_user_id" unsigned="true" nullable="false" identity="false" comment="Admin User ID"/>
+        <column xsi:type="smallint" name="provider_id" unsigned="true" nullable="true" identity="false" comment="Provider Of The Re-Authentication"/>
+        <column xsi:type="datetime" name="issued_at" on_update="false" nullable="false" comment="Issued At (UTC), The iat Claim Of The Token"/>
+        <column xsi:type="datetime" name="expires_at" on_update="false" nullable="false" comment="Expires At (UTC)"/>
+        <column xsi:type="varchar" name="ip_address" nullable="true" length="45" comment="Remote IP Address"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="token_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_API_TOKEN_ADMIN_USER_ID_ADMIN_USER_USER_ID"
+                    table="visus_admin_sso_api_token" column="admin_user_id"
+                    referenceTable="admin_user" referenceColumn="user_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="VISUS_ADMIN_SSO_API_TOKEN_PROVIDER_ID_PROVIDER_PROVIDER_ID"
+                    table="visus_admin_sso_api_token" column="provider_id"
+                    referenceTable="visus_admin_sso_provider" referenceColumn="provider_id" onDelete="SET NULL"/>
+        <index referenceId="VISUS_ADMIN_SSO_API_TOKEN_ADMIN_USER_ID_ISSUED_AT" indexType="btree">
+            <column name="admin_user_id"/>
+            <column name="issued_at"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_API_TOKEN_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+        <index referenceId="VISUS_ADMIN_SSO_API_TOKEN_PROVIDER_ID" indexType="btree">
+            <column name="provider_id"/>
+        </index>
+    </table>
+</schema>

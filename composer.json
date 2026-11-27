@@ -1,0 +1,38 @@
+{
+    "name": "visus/module-admin-sso-login",
+    "description": "Magento module providing SAML single sign-on for admin users",
+    "license": "MIT",
+    "type": "magento2-module",
+    "support": {
+        "docs": "https://m2-admin-sso-login.projects.visus.io/"
+    },
+    "require": {
+        "php": "~8.4.0 || ~8.5.0",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-openssl": "*",
+        "magento/framework": ">=103.0.8",
+        "magento/module-authorization": ">=100.4.8",
+        "magento/module-backend": ">=102.0.8",
+        "magento/module-config": ">=101.2.8",
+        "magento/module-cron": ">=100.4.8",
+        "magento/module-email": ">=101.1.8",
+        "magento/module-integration": ">=100.4.8",
+        "magento/module-security": ">=100.4.8",
+        "magento/module-store": ">=101.1.8",
+        "magento/module-two-factor-auth": ">=1.1.7",
+        "magento/module-ui": ">=101.2.8",
+        "magento/module-user": ">=101.2.8",
+        "magento/module-webapi": ">=100.4.7",
+        "php-standard-library/dns": "^6.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Visus\\AdminSsoLogin\\": ""
+        },
+        "files": [
+            "registration.php"
+        ]
+    },
+    "sort-packages": true
+}

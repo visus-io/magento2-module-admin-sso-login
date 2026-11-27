@@ -1,0 +1,111 @@
+name: Bug Report
+description: Report a problem with the module
+title: '[Bug]: '
+labels: ['Issue: Pending Confirmation', 'Priority: Medium']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not use this form to report a security vulnerability. Use the security link on the previous page.
+
+        Before you submit, remove all secrets and personal data from your report. This includes SAML responses, private keys, certificates, email addresses and host names.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Tell us what the problem is.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Give the steps that cause the problem.
+      placeholder: |
+        1. Go to System > Permissions > Visus Single Sign-On > Identity Providers.
+        2. Click ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Result
+      description: Tell us what you expected to occur.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Result
+      description: Tell us what occurred.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log Entries
+      description: Copy the related entries from the Login Log, var/log/system.log or var/log/exception.log.
+      render: shell
+    validations:
+      required: false
+
+  - type: input
+    id: module-version
+    attributes:
+      label: Module Version
+      placeholder: e.g., 1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: magento-version
+    attributes:
+      label: Magento Version
+      placeholder: e.g., Magento Open Source 2.4.8-p5
+    validations:
+      required: true
+
+  - type: input
+    id: php-version
+    attributes:
+      label: PHP Version
+      placeholder: e.g., 8.4.14
+    validations:
+      required: true
+
+  - type: dropdown
+    id: identity-provider
+    attributes:
+      label: Identity Provider
+      options:
+        - Microsoft Entra ID
+        - Okta
+        - Google Workspace
+        - AD FS
+        - Auth0
+        - AWS IAM Identity Center
+        - Keycloak
+        - PingOne
+        - Shibboleth
+        - Other SAML 2.0 identity provider
+        - Not applicable
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues. This problem is not reported.
+          required: true
+        - label: I read the troubleshooting page of the documentation.
+          required: true
+        - label: I removed all secrets and personal data from this report.
+          required: true

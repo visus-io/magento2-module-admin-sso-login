@@ -1,0 +1,163 @@
+name: Integration Tests
+
+# A change to Markdown files only does not start the workflow.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
+  pull_request:
+    paths-ignore: ['**.md', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: Magento ${{ matrix.magento }}, PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Service versions agree with the Adobe Commerce system requirements:
+        # https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements
+        include:
+          - magento: 2.4.8-p5
+            php: '8.4'
+            mariadb: '11.4'
+            opensearch: 3.3.2
+            rabbitmq: '4.3'
+          - magento: 2.4.9
+            php: '8.5'
+            mariadb: '12.3'
+            opensearch: 3.3.2
+            rabbitmq: '4.3'
+
+    steps:
+      - name: Check out module
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: module
+          persist-credentials: false
+
+      # Start the services before Prepare Magento. Thus the services start while Composer runs.
+      # The tmpfs mounts keep the data in memory. A disk sync on the runner is slow and the data is temporary.
+      # The OpenSearch image runs as user 1000, which must own its mount.
+      - name: Start services
+        env:
+          MARIADB_VERSION: ${{ matrix.mariadb }}
+          OPENSEARCH_VERSION: ${{ matrix.opensearch }}
+          RABBITMQ_VERSION: ${{ matrix.rabbitmq }}
+        run: |
+          docker run -d --name mariadb -p 3306:3306 \
+            --tmpfs /var/lib/mysql:rw,size=2g \
+            -e MARIADB_ROOT_PASSWORD=magento \
+            -e MARIADB_DATABASE=magento_integration_tests \
+            --health-cmd="healthcheck.sh --connect --innodb_initialized" \
+            --health-interval=2s --health-timeout=5s --health-retries=60 \
+            "mariadb:${MARIADB_VERSION}" &
+          docker run -d --name opensearch -p 9200:9200 \
+            --tmpfs /usr/share/opensearch/data:rw,uid=1000,gid=1000,size=1g \
+            -e discovery.type=single-node \
+            -e DISABLE_SECURITY_PLUGIN=true \
+            -e DISABLE_INSTALL_DEMO_CONFIG=true \
+            -e "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m" \
+            --health-cmd="curl -fsS http://localhost:9200/_cluster/health" \
+            --health-interval=2s --health-timeout=5s --health-retries=90 \
+            "opensearchproject/opensearch:${OPENSEARCH_VERSION}" &
+          # Health probes run as the container user. As root, an early probe can create a
+          # root-owned .erlang.cookie that the broker can't read.
+          docker run -d --name rabbitmq -p 5672:5672 \
+            --user rabbitmq \
+            --health-cmd="rabbitmq-diagnostics -q ping" \
+            --health-interval=2s --health-timeout=5s --health-retries=60 \
+            "rabbitmq:${RABBITMQ_VERSION}" &
+          # Fail if one of the containers did not start.
+          for job in $(jobs -p); do
+            wait "$job"
+          done
+
+      - name: Prepare Magento
+        id: magento
+        uses: ./module/.github/actions/prepare-magento
+        with:
+          php-version: ${{ matrix.php }}
+          magento-version: ${{ matrix.magento }}
+          composer-username: ${{ secrets.MAGENTO_COMPOSER_USERNAME }}
+          composer-password: ${{ secrets.MAGENTO_COMPOSER_PASSWORD }}
+          compile-di: 'true'
+
+      - name: Wait for services
+        timeout-minutes: 5
+        run: |
+          for service in mariadb opensearch rabbitmq; do
+            while true; do
+              status=$(docker inspect --format '{{.State.Health.Status}}' "$service")
+              case "$status" in
+                healthy) echo "The $service service is healthy."; break ;;
+                unhealthy) echo "::error::The $service service is unhealthy."; exit 1 ;;
+              esac
+              if [ "$(docker inspect --format '{{.State.Running}}' "$service")" != true ]; then
+                echo "::error::The $service service stopped."
+                exit 1
+              fi
+              sleep 2
+            done
+          done
+
+      - name: Write install configuration
+        working-directory: ${{ steps.magento.outputs.magento-root }}/dev/tests/integration
+        run: |
+          cat > etc/install-config-mysql.php <<'PHP'
+          <?php
+          return [
+              'db-host' => '127.0.0.1',
+              'db-user' => 'root',
+              'db-password' => 'magento',
+              'db-name' => 'magento_integration_tests',
+              'db-prefix' => '',
+              'backend-frontname' => 'backend',
+              'search-engine' => 'opensearch',
+              'opensearch-host' => '127.0.0.1',
+              'opensearch-port' => 9200,
+              'admin-user' => \Magento\TestFramework\Bootstrap::ADMIN_NAME,
+              'admin-password' => \Magento\TestFramework\Bootstrap::ADMIN_PASSWORD,
+              'admin-email' => \Magento\TestFramework\Bootstrap::ADMIN_EMAIL,
+              'admin-firstname' => \Magento\TestFramework\Bootstrap::ADMIN_FIRSTNAME,
+              'admin-lastname' => \Magento\TestFramework\Bootstrap::ADMIN_LASTNAME,
+              'amqp-host' => '127.0.0.1',
+              'amqp-port' => '5672',
+              'amqp-user' => 'guest',
+              'amqp-password' => 'guest',
+              'consumers-wait-for-messages' => '0',
+          ];
+          PHP
+
+      # The test framework installs Magento in a sandbox before the tests start.
+      - name: Run PHPUnit
+        working-directory: ${{ steps.magento.outputs.magento-root }}/dev/tests/integration
+        timeout-minutes: 20
+        run: ../../../vendor/bin/phpunit -c phpunit.xml.dist ../../../app/code/Visus/AdminSsoLogin/Test/Integration
+
+      - name: Upload sandbox logs
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-logs-${{ matrix.magento }}-php${{ matrix.php }}
+          path: ${{ steps.magento.outputs.magento-root }}/dev/tests/integration/tmp/sandbox-*/var/log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Show service logs
+        if: failure() || cancelled()
+        run: |
+          for service in mariadb opensearch rabbitmq; do
+            echo "::group::$service"
+            docker logs "$service" 2>&1 || true
+            echo "::endgroup::"
+          done

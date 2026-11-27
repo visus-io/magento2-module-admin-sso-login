@@ -1,0 +1,11 @@
+# PHPStan 2 config. Expects the module to sit at app/code/Visus/AdminSsoLogin
+# inside a Magento root. Run from the Magento root:
+#   phpstan analyse -c app/code/Visus/AdminSsoLogin/phpstan.neon.dist
+parameters:
+    level: 1
+    paths:
+        - .
+    bootstrapFiles:
+        - ../../../../dev/tests/static/framework/autoload.php
+        - ../../../../dev/tests/integration/framework/autoload.php
+        - ../../../../dev/tests/static/framework/Magento/PhpStan/autoload.php

@@ -1,0 +1,78 @@
+<?php
+/**
+ * Content of the API Tokens page.
+ *
+ * @var \Visus\AdminSsoLogin\Block\Adminhtml\ApiToken\Manage $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$tokens = $block->getTokens();
+?>
+<div id="visus-sso-api-token" class="visus-sso-api-token">
+    <section class="admin__page-section">
+        <div class="admin__page-section-title">
+            <strong class="title"><?= $escaper->escapeHtml(__('Create a Token')) ?></strong>
+        </div>
+        <div class="admin__page-section-content">
+            <?php if (!$block->isEnabled()): ?>
+                <div class="message message-notice">
+                    <?= $escaper->escapeHtml(__('API tokens for single sign-on accounts are turned off.')) ?>
+                </div>
+            <?php elseif (!$block->isManaged()): ?>
+                <div class="message message-notice">
+                    <?= $escaper->escapeHtml(
+                        __('Single sign-on does not manage your account. Request a token with your password instead.')
+                    ) ?>
+                </div>
+            <?php else: ?>
+                <p class="visus-sso-api-token-intro">
+                    <?= $escaper->escapeHtml(__(
+                        'An API token gives the REST, SOAP and GraphQL APIs the permissions of your account. You verify'
+                        . ' your identity with your identity provider for each token. A token is valid for %1 minutes,'
+                        . ' unless you revoke it. Keep it as secret as a password. It works also if your identity'
+                        . ' provider disables your account.',
+                        $block->getLifetime()
+                    )) ?>
+                </p>
+                <div class="visus-sso-api-token-actions">
+                    <button type="button" class="action-primary" data-role="create">
+                        <span><?= $escaper->escapeHtml(__('Create Token')) ?></span>
+                    </button>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+
+    <?php if ($tokens): ?>
+        <section class="admin__page-section">
+            <div class="admin__page-section-title">
+                <strong class="title"><?= $escaper->escapeHtml(__('Active Tokens')) ?></strong>
+            </div>
+            <div class="admin__page-section-content">
+                <table class="data-grid visus-sso-api-token-grid">
+                    <thead>
+                    <tr>
+                        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Created')) ?></th>
+                        <th class="data-grid-th"><?= $escaper->escapeHtml(__('Expires')) ?></th>
+                        <th class="data-grid-th"><?= $escaper->escapeHtml(__('IP Address')) ?></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($tokens as $token): ?>
+                        <tr>
+                            <td><?= $escaper->escapeHtml($token['issued_at']) ?></td>
+                            <td><?= $escaper->escapeHtml($token['expires_at']) ?></td>
+                            <td><?= $escaper->escapeHtml($token['ip_address']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <div class="visus-sso-api-token-actions">
+                    <button type="button" class="action-secondary" data-role="revoke">
+                        <span><?= $escaper->escapeHtml(__('Revoke All Tokens')) ?></span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    <?php endif; ?>
+</div>
+<script type="text/x-magento-init"><?= /* @noEscape */ $block->getInitJson() ?></script>

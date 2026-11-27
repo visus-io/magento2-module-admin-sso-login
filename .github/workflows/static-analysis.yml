@@ -1,0 +1,118 @@
+name: Static Analysis
+
+# A change to Markdown files only does not start the workflow.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
+  pull_request:
+    paths-ignore: ['**.md', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpstan:
+    name: PHPStan (Magento ${{ matrix.magento }}, PHP ${{ matrix.php }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - magento: 2.4.8-p5
+            php: '8.4'
+          - magento: 2.4.9
+            php: '8.5'
+    steps:
+      - name: Check out module
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: module
+          persist-credentials: false
+
+      - name: Prepare Magento
+        id: magento
+        uses: ./module/.github/actions/prepare-magento
+        with:
+          php-version: ${{ matrix.php }}
+          magento-version: ${{ matrix.magento }}
+          composer-username: ${{ secrets.MAGENTO_COMPOSER_USERNAME }}
+          composer-password: ${{ secrets.MAGENTO_COMPOSER_PASSWORD }}
+
+      # Magento includes PHPStan 1. PHPStan 1 cannot parse PHP 8.4 syntax.
+      # Install PHPStan 2 in a separate directory.
+      - name: Install PHPStan
+        run: |
+          mkdir -p "$RUNNER_TEMP/phpstan"
+          composer require --no-interaction --no-progress --working-dir="$RUNNER_TEMP/phpstan" 'phpstan/phpstan:^2'
+
+      - name: Run PHPStan
+        working-directory: ${{ steps.magento.outputs.magento-root }}
+        timeout-minutes: 10
+        run: >-
+          "$RUNNER_TEMP/phpstan/vendor/bin/phpstan" analyse
+          --no-progress --memory-limit=-1 --error-format=github
+          -c app/code/Visus/AdminSsoLogin/phpstan.neon.dist
+
+  # The coding standard does not use Magento. Thus this job does not install Magento.
+  coding-standard:
+    name: Coding Standard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out module
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: module
+          persist-credentials: false
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      # Packagist supplies magento/magento-coding-standard. Authentication is not necessary.
+      # Magento 2.4.8-p5 and 2.4.9 install version 42.
+      - name: Install Magento coding standard
+        run: |
+          mkdir -p "$RUNNER_TEMP/mcs"
+          echo '{"config":{"allow-plugins":{"dealerdirect/phpcodesniffer-composer-installer":true}}}' > "$RUNNER_TEMP/mcs/composer.json"
+          composer require --no-interaction --no-progress --working-dir="$RUNNER_TEMP/mcs" 'magento/magento-coding-standard:^42'
+
+      # The step shows warnings. Only errors cause a failure.
+      - name: Run PHP_CodeSniffer
+        working-directory: module
+        timeout-minutes: 10
+        run: >-
+          "$RUNNER_TEMP/mcs/vendor/bin/phpcs"
+          --standard=Magento2
+          --runtime-set testVersion 8.4-
+          --runtime-set ignore_warnings_on_exit 1
+          --parallel=4
+          --report=full
+          .
+
+      - name: Install Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+
+      - name: Install ESLint packages
+        working-directory: ${{ runner.temp }}/mcs/vendor/magento/magento-coding-standard
+        run: npm ci --no-audit --no-fund
+
+      - name: Run ESLint
+        working-directory: module
+        timeout-minutes: 5
+        run: >-
+          "$RUNNER_TEMP/mcs/vendor/magento/magento-coding-standard/node_modules/.bin/eslint"
+          -c "$RUNNER_TEMP/mcs/vendor/magento/magento-coding-standard/eslint/eslint.config.mjs"
+          view

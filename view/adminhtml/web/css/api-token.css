@@ -1,0 +1,59 @@
+/* API Tokens page: room between the text, the buttons and the grid, which the admin sections do not give. */
+.visus-sso-api-token .visus-sso-api-token-intro {
+    margin: 0 0 1.5rem;
+    max-width: 80rem;
+}
+
+.visus-sso-api-token .visus-sso-api-token-actions {
+    margin-top: 1.5rem;
+}
+
+.visus-sso-api-token .visus-sso-api-token-grid {
+    width: auto;
+    min-width: 60rem;
+}
+
+/* My Account: room between the link to the API Tokens page and the Account Information form. */
+.visus-sso-api-token-account-link {
+    margin-bottom: 3rem;
+}
+
+/* Dialog that shows a new token one time. */
+.visus-sso-api-token-modal .modal-inner-wrap {
+    max-width: 64rem;
+}
+
+.visus-sso-api-token-result .visus-sso-api-token-warning {
+    margin: 0 0 1rem;
+}
+
+.visus-sso-api-token-result textarea {
+    width: 100%;
+    resize: none;
+    font-family: Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    word-break: break-all;
+}
+
+.visus-sso-api-token-result .visus-sso-api-token-result-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.visus-sso-api-token-result .visus-sso-api-token-expires {
+    color: #666666;
+    font-size: 1.2rem;
+}
+
+.visus-sso-api-token-result .visus-sso-api-token-copy-status:empty {
+    display: none;
+}
+
+.visus-sso-api-token-result .visus-sso-api-token-copy-status {
+    margin: 1rem 0 0;
+    font-size: 1.2rem;
+}

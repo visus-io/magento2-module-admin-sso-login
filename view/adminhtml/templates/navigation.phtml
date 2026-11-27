@@ -1,0 +1,36 @@
+<?php
+/**
+ * Side navigation of the single sign-on pages, with the markup of the configuration tabs.
+ *
+ * @var \Visus\AdminSsoLogin\Block\Adminhtml\Navigation $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$groups = $block->getNavGroups();
+?>
+<?php if ($groups): ?>
+    <div class="config-nav visus-sso-nav">
+        <?php foreach ($groups as $group): ?>
+            <div class="config-nav-block admin__page-nav _collapsed"
+                 data-mage-init='{"collapsible":{"active": "<?= $group['active'] ? '1' : '' ?>",
+                 "openedState": "_show",
+                 "closedState": "_hide",
+                 "collapsible": true,
+                 "animate": 200}}'>
+                <div class="admin__page-nav-title title _collapsible" data-role="title">
+                    <strong><?= $escaper->escapeHtml($group['label']) ?></strong>
+                </div>
+                <ul class="admin__page-nav-items items" data-role="content">
+                    <?php foreach ($group['items'] as $index => $item): ?>
+                        <?php $class = ($item['active'] ? ' _active' : '')
+                            . ($index === array_key_last($group['items']) ? ' _last' : ''); ?>
+                        <li class="admin__page-nav-item item<?= /* @noEscape */ $class ?>">
+                            <a href="<?= $escaper->escapeUrl($item['url']) ?>" class="admin__page-nav-link item-nav">
+                                <span><?= $escaper->escapeHtml($item['label']) ?></span>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>

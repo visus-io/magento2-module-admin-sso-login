@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">visus_admin_sso_api_token_listing.visus_admin_sso_api_token_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <spinner>visus_admin_sso_api_token_listing_columns</spinner>
+        <deps>
+            <dep>visus_admin_sso_api_token_listing.visus_admin_sso_api_token_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="visus_admin_sso_api_token_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">token_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>Visus_AdminSsoLogin::api_token_view</aclResource>
+        <dataProvider class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider" name="visus_admin_sso_api_token_listing_data_source">
+            <settings>
+                <requestFieldName>id</requestFieldName>
+                <primaryFieldName>token_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <listingToolbar name="listing_top">
+        <settings>
+            <sticky>true</sticky>
+        </settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filters name="listing_filters"/>
+        <massaction name="listing_massaction">
+            <action name="revoke" class="Visus\AdminSsoLogin\Ui\Component\MassAction\RevokeApiTokens">
+                <settings>
+                    <confirm>
+                        <message translate="true">Revoke all admin API tokens of the users of the selected tokens? Their tokens stop working, also the tokens that they got another way.</message>
+                        <title translate="true">Revoke API Tokens</title>
+                    </confirm>
+                    <url path="visus_sso/apitokens/massRevoke"/>
+                    <type>revoke</type>
+                    <label translate="true">Revoke All Tokens Of Users</label>
+                </settings>
+            </action>
+        </massaction>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    <columns name="visus_admin_sso_api_token_listing_columns">
+        <selectionsColumn name="ids" sortOrder="0">
+            <settings>
+                <indexField>token_id</indexField>
+            </settings>
+        </selectionsColumn>
+        <column name="token_id" sortOrder="10">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">ID</label>
+            </settings>
+        </column>
+        <column name="admin_email" sortOrder="20">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Admin User</label>
+            </settings>
+        </column>
+        <column name="provider_id" component="Magento_Ui/js/grid/columns/select" sortOrder="40">
+            <settings>
+                <options class="Visus\AdminSsoLogin\Model\Source\ProviderOptions"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <label translate="true">Provider</label>
+            </settings>
+        </column>
+        <column name="issued_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="50">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Created</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+        <column name="expires_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="60">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Expires</label>
+            </settings>
+        </column>
+        <column name="ip_address" sortOrder="70">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">IP Address</label>
+            </settings>
+        </column>
+        <actionsColumn name="actions" class="Visus\AdminSsoLogin\Ui\Component\Listing\Column\ApiTokenActions" sortOrder="100">
+            <settings>
+                <indexField>token_id</indexField>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

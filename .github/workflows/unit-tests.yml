@@ -1,0 +1,52 @@
+name: Unit Tests
+
+# A change to Markdown files only does not start the workflow.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
+  pull_request:
+    paths-ignore: ['**.md', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Magento ${{ matrix.magento }}, PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - magento: 2.4.8-p5
+            php: '8.4'
+          - magento: 2.4.9
+            php: '8.5'
+    steps:
+      - name: Check out module
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: module
+          persist-credentials: false
+
+      - name: Prepare Magento
+        id: magento
+        uses: ./module/.github/actions/prepare-magento
+        with:
+          php-version: ${{ matrix.php }}
+          magento-version: ${{ matrix.magento }}
+          composer-username: ${{ secrets.MAGENTO_COMPOSER_USERNAME }}
+          composer-password: ${{ secrets.MAGENTO_COMPOSER_PASSWORD }}
+
+      # The phpunit.xml.dist file uses relative paths. Run PHPUnit from dev/tests/unit.
+      - name: Run PHPUnit
+        working-directory: ${{ steps.magento.outputs.magento-root }}/dev/tests/unit
+        timeout-minutes: 10
+        run: ../../../vendor/bin/phpunit -c phpunit.xml.dist ../../../app/code/Visus/AdminSsoLogin/Test/Unit

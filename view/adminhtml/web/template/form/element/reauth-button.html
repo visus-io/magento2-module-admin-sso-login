@@ -1,0 +1,11 @@
+<div class="admin__field" data-bind="visible: visible">
+    <label class="admin__field-label"><span data-bind="i18n: 'Identity Verification'"></span></label>
+    <div class="admin__field-control">
+        <button type="button" class="action-secondary"
+                data-bind="mageInit: {'Visus_AdminSsoLogin/js/reauth/verify-button': {url: url}},
+                    i18n: 'Verify with Your Identity Provider'"></button>
+        <div class="admin__field-note">
+            <span data-bind="i18n: 'To save, sign in again at your identity provider.'"></span>
+        </div>
+    </div>
+</div>

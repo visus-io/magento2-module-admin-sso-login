@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="admin">
+            <group id="visus_sso" translate="label" type="text" sortOrder="200" showInDefault="1">
+                <label>Visus Single Sign-On</label>
+                <field id="login_log_lifetime" translate="label comment" type="text" sortOrder="10" showInDefault="1" canRestore="1">
+                    <label>Login Log Lifetime (Days)</label>
+                    <comment>Set to 0 to keep the entries with no time limit.</comment>
+                    <validate>required-entry validate-digits validate-zero-or-greater</validate>
+                </field>
+                <field id="provider_log_lifetime" translate="label comment" type="text" sortOrder="20" showInDefault="1" canRestore="1">
+                    <label>Provider Change Log Lifetime (Days)</label>
+                    <comment>Set to 0 to keep the entries with no time limit. Otherwise, set at least 90 days.</comment>
+                    <validate>required-entry validate-digits validate-zero-or-greater</validate>
+                    <backend_model>Visus\AdminSsoLogin\Model\Config\Backend\ChangeLogLifetime</backend_model>
+                </field>
+                <field id="domain_log_lifetime" translate="label comment" type="text" sortOrder="30" showInDefault="1" canRestore="1">
+                    <label>Domain Change Log Lifetime (Days)</label>
+                    <comment>Set to 0 to keep the entries with no time limit. Otherwise, set at least 90 days.</comment>
+                    <validate>required-entry validate-digits validate-zero-or-greater</validate>
+                    <backend_model>Visus\AdminSsoLogin\Model\Config\Backend\ChangeLogLifetime</backend_model>
+                </field>
+                <field id="sp_key_log_lifetime" translate="label comment" type="text" sortOrder="40" showInDefault="1" canRestore="1">
+                    <label>Service Provider Key Change Log Lifetime (Days)</label>
+                    <comment>Set to 0 to keep the entries with no time limit. Otherwise, set at least 90 days.</comment>
+                    <validate>required-entry validate-digits validate-zero-or-greater</validate>
+                    <backend_model>Visus\AdminSsoLogin\Model\Config\Backend\ChangeLogLifetime</backend_model>
+                </field>
+                <field id="forgot_email_template" translate="label comment" type="select" sortOrder="50" showInDefault="1" canRestore="1">
+                    <label>SSO Forgot Password Email Template</label>
+                    <comment>Magento sends this email instead of the password reset link to an admin user that single sign-on manages.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                </field>
+                <field id="sp_key_expiry_warning_days" translate="label comment" type="text" sortOrder="60" showInDefault="1" canRestore="1">
+                    <label>Service Provider Certificate Expiry Warning (Days)</label>
+                    <comment>How many days before the service provider certificate expires the admins get a warning. There is no warning if another active key stays valid longer. More notices follow at 7 days, at 1 day and at the expiry.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="sp_key_expiry_email_recipients" translate="label comment" type="textarea" sortOrder="70" showInDefault="1" canRestore="1">
+                    <label>Service Provider Certificate Expiry Email Recipients</label>
+                    <comment>Email addresses, separated by commas. Leave empty to send no email. The admin notifications still appear.</comment>
+                    <backend_model>Visus\AdminSsoLogin\Model\Config\Backend\EmailList</backend_model>
+                </field>
+                <field id="sp_key_expiry_email_identity" translate="label" type="select" sortOrder="80" showInDefault="1" canRestore="1">
+                    <label>Service Provider Certificate Expiry Email Sender</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
+                </field>
+                <field id="sp_key_expiry_email_template" translate="label" type="select" sortOrder="90" showInDefault="1" canRestore="1">
+                    <label>Service Provider Certificate Expiry Email Template</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                </field>
+                <field id="api_token_enabled" translate="label comment" type="select" sortOrder="100" showInDefault="1" canRestore="1">
+                    <label>Allow API Tokens For Single Sign-On Accounts</label>
+                    <comment>An admin user that single sign-on manages has no password, so the REST, SOAP and GraphQL APIs refuse them. With this setting, the user gets an admin API token on My Account &gt; API Tokens after they verify their identity again with their identity provider. The role needs the "API Tokens For Single Sign-On" resource.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="api_token_lifetime" translate="label comment" type="text" sortOrder="110" showInDefault="1" canRestore="1">
+                    <label>API Token Lifetime (Minutes)</label>
+                    <comment>If the admin token lifetime of Magento (OAuth &gt; Access Token Expiration) is shorter, a token expires at the end of that lifetime. A token stays valid until it expires, until the user or an admin revokes it, or until this setting is turned off. This is also true when the identity provider disables the user.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <depends>
+                        <field id="api_token_enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

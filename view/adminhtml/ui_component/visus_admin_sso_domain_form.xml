@@ -1,0 +1,198 @@
+<?xml version="1.0"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">visus_admin_sso_domain_form.visus_admin_sso_domain_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Domain</item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="back" class="Visus\AdminSsoLogin\Block\Adminhtml\Edit\BackButton"/>
+            <button name="delete" class="Visus\AdminSsoLogin\Block\Adminhtml\Domain\DeleteButton"/>
+            <button name="verify" class="Visus\AdminSsoLogin\Block\Adminhtml\Domain\VerifyButton"/>
+            <button name="save_and_continue" class="Visus\AdminSsoLogin\Block\Adminhtml\Domain\SaveAndContinueButton"/>
+            <button name="save" class="Visus\AdminSsoLogin\Block\Adminhtml\Domain\SaveButton"/>
+        </buttons>
+        <namespace>visus_admin_sso_domain_form</namespace>
+        <dataScope>data</dataScope>
+        <deps>
+            <dep>visus_admin_sso_domain_form.visus_admin_sso_domain_form_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="visus_admin_sso_domain_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+            </item>
+        </argument>
+        <settings>
+            <submitUrl path="visus_sso/domain/save"/>
+        </settings>
+        <aclResource>Visus_AdminSsoLogin::domain_save</aclResource>
+        <dataProvider class="Visus\AdminSsoLogin\Ui\DataProvider\Domain\FormDataProvider" name="visus_admin_sso_domain_form_data_source">
+            <settings>
+                <requestFieldName>domain_id</requestFieldName>
+                <primaryFieldName>domain_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <fieldset name="general" sortOrder="10">
+        <settings>
+            <label translate="true">General</label>
+        </settings>
+        <field name="domain_id" formElement="input" sortOrder="0">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">domain</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <visible>false</visible>
+                <dataScope>domain_id</dataScope>
+            </settings>
+        </field>
+        <field name="domain" formElement="input" sortOrder="10">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">domain</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="max_text_length" xsi:type="number">253</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Email Domain</label>
+                <dataScope>domain</dataScope>
+                <notice translate="true">For example "example.com". Admin users whose email address has this domain must log in through the provider. Each subdomain must have its own entry.</notice>
+            </settings>
+        </field>
+        <field name="provider_id" formElement="select" sortOrder="20">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">domain</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Provider</label>
+                <dataScope>provider_id</dataScope>
+            </settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="Visus\AdminSsoLogin\Model\Source\ProviderOptions"/>
+                        <caption translate="true">-- Please Select --</caption>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+    </fieldset>
+    <fieldset name="ownership_verification" sortOrder="20">
+        <settings>
+            <label translate="true">Ownership Verification</label>
+            <collapsible>true</collapsible>
+            <opened>true</opened>
+        </settings>
+        <field name="verification_status" formElement="input" sortOrder="10">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">domain</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Status</label>
+                <dataScope>verification_status</dataScope>
+                <disabled>true</disabled>
+                <notice translate="true">SSO uses the domain only while it is verified. The module checks the TXT record every 15 minutes, and the domain loses its verification when the record goes away.</notice>
+            </settings>
+        </field>
+        <field name="verification_type" formElement="input" sortOrder="20">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">domain</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Record Type</label>
+                <dataScope>verification_type</dataScope>
+                <disabled>true</disabled>
+            </settings>
+        </field>
+        <field name="verification_host" formElement="textarea" sortOrder="30">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">domain</item>
+                    <item name="component" xsi:type="string">Visus_AdminSsoLogin/js/form/element/copyable-textarea</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Host</label>
+                <dataScope>verification_host</dataScope>
+                <disabled>true</disabled>
+                <notice translate="true">Add the record on the domain itself. At most DNS hosts, the name of a record on the domain is "@". The record of a subdomain entry belongs to that subdomain.</notice>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>2</rows>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+        <field name="verification_record" formElement="textarea" sortOrder="40">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="source" xsi:type="string">domain</item>
+                    <item name="component" xsi:type="string">Visus_AdminSsoLogin/js/form/element/copyable-textarea</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Value</label>
+                <dataScope>verification_record</dataScope>
+                <disabled>true</disabled>
+                <notice translate="true">Each domain has its own value. Keep the record for as long as the domain is in use.</notice>
+            </settings>
+            <formElements>
+                <textarea>
+                    <settings>
+                        <rows>2</rows>
+                    </settings>
+                </textarea>
+            </formElements>
+        </field>
+    </fieldset>
+    <fieldset name="identity_verification" sortOrder="100">
+        <settings>
+            <label translate="true">Current User Identity Verification</label>
+        </settings>
+        <field name="current_password" formElement="input" sortOrder="10">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="elementTmpl" xsi:type="string">Visus_AdminSsoLogin/form/element/password</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Your Password</label>
+                <dataScope>current_password</dataScope>
+            </settings>
+        </field>
+        <container name="reauth_button" sortOrder="20" component="Visus_AdminSsoLogin/js/form/element/reauth-button"/>
+    </fieldset>
+</form>

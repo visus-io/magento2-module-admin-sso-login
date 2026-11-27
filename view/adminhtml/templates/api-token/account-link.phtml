@@ -1,0 +1,14 @@
+<?php
+/**
+ * Link of My Account to the API Tokens page.
+ *
+ * @var \Visus\AdminSsoLogin\Block\Adminhtml\ApiToken\AccountLink $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<div class="visus-sso-api-token-account-link">
+    <div class="message message-info">
+        <?= $escaper->escapeHtml(__('Single sign-on manages your account, so you have no password for the API.')) ?>
+        <a href="<?= $escaper->escapeUrl($block->getPageUrl()) ?>"><?= $escaper->escapeHtml(__('Get an API token')) ?></a>
+    </div>
+</div>

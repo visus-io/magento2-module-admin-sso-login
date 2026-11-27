@@ -1,0 +1,12 @@
+<?php
+/**
+ * Completion page of a re-authentication.
+ *
+ * @var \Visus\AdminSsoLogin\Block\Adminhtml\Reauth\Complete $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+?>
+<div id="visus-sso-reauth-complete" class="visus-sso-reauth-complete">
+    <p><?= $escaper->escapeHtml($block->getMessage()) ?></p>
+</div>
+<script type="text/x-magento-init"><?= /* @noEscape */ $block->getInitJson() ?></script>

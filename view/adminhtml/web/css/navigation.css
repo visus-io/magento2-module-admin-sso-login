@@ -1,0 +1,69 @@
+/* Navigation bar above the full-width log grids. The other pages show the same navigation at the side. */
+.visus-sso-nav-bar {
+    background-color: #ffffff;
+    border: 1px solid #e3e3e3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 4rem;
+    margin-bottom: 2rem;
+    padding: 1.2rem 2rem;
+}
+
+.visus-sso-nav-bar-group {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+}
+
+.visus-sso-nav-bar-title {
+    color: #303030;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.visus-sso-nav-bar-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.visus-sso-nav-bar-item {
+    margin: 0;
+}
+
+.visus-sso-nav-bar-item a {
+    border-bottom: 3px solid transparent;
+    color: #303030;
+    display: inline-block;
+    padding: .4rem 0;
+    text-decoration: none;
+}
+
+.visus-sso-nav-bar-item a:hover {
+    border-bottom-color: #cccccc;
+    text-decoration: none;
+}
+
+.visus-sso-nav-bar-item._active a {
+    border-bottom-color: #eb5202;
+    font-weight: 600;
+}
+
+/* The old and new values of the change logs hold long strings without spaces (JSON, URLs, fingerprints).
+   Break these strings at any character, so they cannot make their column wider and push the other columns off the
+   screen. The provider log shows each changed settings key on a different line. */
+.data-grid .visus-sso-log-value {
+    min-width: 20rem;
+    overflow-wrap: anywhere;
+    width: 25%;
+}
+
+/* Apply this rule to the content, not to the cell. On the cell, the whitespace of the template shows as empty lines. */
+.data-grid .visus-sso-log-value .data-grid-cell-content {
+    white-space: pre-line;
+}
