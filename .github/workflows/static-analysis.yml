@@ -19,7 +19,7 @@ concurrency:
 jobs:
   phpstan:
     name: PHPStan (Magento ${{ matrix.magento }}, PHP ${{ matrix.php }})
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -63,7 +63,7 @@ jobs:
   # The coding standard does not use Magento. Thus this job does not install Magento.
   coding-standard:
     name: Coding Standard
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - name: Check out module
