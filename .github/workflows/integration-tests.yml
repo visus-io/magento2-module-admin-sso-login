@@ -138,6 +138,17 @@ jobs:
           ];
           PHP
 
+      # Magento disables column statistics for mysqldump 8.0 only. The runner has mysqldump 8.4.
+      # MariaDB does not have the COLUMN_STATISTICS table, thus the dump fails without this option.
+      # Magento uses --defaults-file, thus an option file cannot set it.
+      - name: Disable mysqldump column statistics
+        run: |
+          mysqldump_path=$(command -v mysqldump)
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\nexec "%s" "$@" --column-statistics=0\n' "$mysqldump_path" > "$RUNNER_TEMP/bin/mysqldump"
+          chmod +x "$RUNNER_TEMP/bin/mysqldump"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
       # The test framework installs Magento in a sandbox before the tests start.
       - name: Run PHPUnit
         working-directory: ${{ steps.magento.outputs.magento-root }}/dev/tests/integration
