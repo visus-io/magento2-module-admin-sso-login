@@ -4,9 +4,9 @@ name: Integration Tests
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
+    paths-ignore: ['**.md', 'LICENSE', '.github/ISSUE_TEMPLATE/**', 'renovate.json']
   pull_request:
-    paths-ignore: ['**.md', 'LICENSE', '.github/ISSUE_TEMPLATE/**']
+    paths-ignore: ['**.md', 'LICENSE', '.github/ISSUE_TEMPLATE/**', 'renovate.json']
   workflow_dispatch:
 
 permissions:

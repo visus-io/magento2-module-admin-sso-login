@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>visus-io/renovate-config"
+  ],
+  "constraints": {
+    "php": "<8.6.0"
+  },
+  "ignoreDeps": [
+    "magento/framework",
+    "magento/module-authorization",
+    "magento/module-backend",
+    "magento/module-config",
+    "magento/module-cron",
+    "magento/module-email",
+    "magento/module-integration",
+    "magento/module-security",
+    "magento/module-store",
+    "magento/module-two-factor-auth",
+    "magento/module-ui",
+    "magento/module-user",
+    "magento/module-webapi"
+  ]
+}
