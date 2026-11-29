@@ -7,6 +7,7 @@
     "php": "<8.6.0"
   },
   "ignoreDeps": [
+    "php",
     "magento/framework",
     "magento/module-authorization",
     "magento/module-backend",
